@@ -1,7 +1,6 @@
 import { territoryNameParts } from "./territory-index.js";
 import type { NameParts, Territory } from "./territory-index.js";
 
-/** `parts` with the last `depth` folders of its directory moved in front of its name. */
 const qualified = ({ dir, base }: NameParts, depth: number): NameParts => {
   const folders = dir.split("/").filter((folder) => folder !== "");
   const kept = folders.length - Math.min(depth, folders.length);
@@ -14,7 +13,6 @@ const qualified = ({ dir, base }: NameParts, depth: number): NameParts => {
 const hasDuplicates = (names: readonly string[]): boolean =>
   new Set(names).size < names.length;
 
-/** The smallest number of parent folders that tells the members of one group of equal names apart; the deepest folder count when nothing does. */
 const depthToTellApart = (group: readonly NameParts[]): number => {
   const deepest = Math.max(
     ...group.map(({ dir }) => dir.split("/").filter(Boolean).length),
@@ -27,13 +25,6 @@ const depthToTellApart = (group: readonly NameParts[]): number => {
   return deepest;
 };
 
-/**
- * How to display the names of `territories` shown side by side. A name that
- * two of them share (`scripts` and `adev/scripts` both end in `scripts`, which
- * is all a narrow tile shows) is shown with as many of its parent folders as it
- * takes to tell the territories apart; every other name is shown as
- * `territoryNameParts` splits it. The lookup is for the territories given.
- */
 export const distinctNameParts = (
   territories: readonly Territory[],
 ): ((territory: Territory) => NameParts) => {

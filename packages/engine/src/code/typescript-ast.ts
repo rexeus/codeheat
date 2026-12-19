@@ -1,5 +1,3 @@
-// Owns the part of reading TypeScript and JavaScript imports that the parser's
-// module record does not cover: module names that only show in the AST.
 import { Predicate } from "effect";
 
 import {
@@ -14,7 +12,6 @@ import {
 import type { Node } from "./ast-nodes.js";
 import { handedOn } from "./typescript-exports.js";
 
-/** `__exportStar` and `__export`, which tsc emits for `export * from`. */
 const isExportHelper = (callee: unknown): boolean => {
   const name = Predicate.isObject(callee)
     ? (callee["property"] ?? callee)
@@ -25,7 +22,6 @@ const isExportHelper = (callee: unknown): boolean => {
   );
 };
 
-/** What a call puts on the exports: `Object.assign(module.exports, x)`, `__exportStar(x, exports)`, `__export(x)`. */
 const exportedByCall = (node: Node): ReadonlyArray<unknown> => {
   const args: ReadonlyArray<unknown> = Array.isArray(node["arguments"])
     ? (node["arguments"] as ReadonlyArray<unknown>)
@@ -41,27 +37,14 @@ const exportedByCall = (node: Node): ReadonlyArray<unknown> => {
     : [];
 };
 
-/** Modules the AST names beyond the module record. */
 export type AstModules = {
-  /**
-   * `require("x")`, `import x = require("x")`, the `import("x")` of a type such
-   * as `import("x").T`, and the file of `new URL("./x", import.meta.url)`.
-   */
   readonly specifiers: ReadonlyArray<string>;
-  /**
-   * The file loads modules the specifiers do not name: a `require()` or
-   * `new URL()` whose argument is not a plain string, `import.meta.glob()`,
-   * or `require.context()`.
-   */
   readonly computed: boolean;
-  /** The specifiers among all of the file's whose modules the file exports, see `handedOn`. */
   readonly handedOn: ReadonlyArray<string>;
 };
 
-/** What one AST node says about a module: it names it, or it loads some by expression. */
 type Finding = { readonly specifier: string } | { readonly computed: true };
 
-/** `import.meta.glob` and its relatives, `require.context`: they load whole sets of modules. */
 const isBundlerLoader = (callee: unknown): boolean =>
   isMember(callee, "require", "context") ||
   (Predicate.isObject(callee) &&
@@ -70,11 +53,9 @@ const isBundlerLoader = (callee: unknown): boolean =>
     Predicate.isObject(callee["property"]) &&
     String(callee["property"]["name"]).startsWith("glob"));
 
-/** `module.exports` or `exports`. */
 const isExportsObject = (node: unknown): boolean =>
   isNamed(node, "Identifier", "exports") || isMember(node, "module", "exports");
 
-/** `module.exports = …`, `exports.x = …`, or `module.exports.x = …`. */
 const isExportsAssignment = (node: Node): boolean => {
   const target = node["left"];
   return (
@@ -116,11 +97,6 @@ const findingOf = (node: Node): Finding | undefined => {
     : undefined;
 };
 
-/**
- * Walks `program` (an ESTree AST) for the modules it names outside the module
- * record, and for the imports it hands on (see `handedOn`). `imported` maps
- * the local names of the file's static imports to their specifiers.
- */
 export const modulesInAst = (
   program: unknown,
   imported: ReadonlyMap<string, string>,
@@ -148,7 +124,6 @@ export const modulesInAst = (
   };
 };
 
-/** `Object.defineProperty(exports, "x", …)`, which defines an export by call. */
 const definesExport = (node: Node): boolean => {
   const args = node["arguments"];
   return (
@@ -159,12 +134,6 @@ const definesExport = (node: Node): boolean => {
   );
 };
 
-/**
- * Whether `program` exports in a way the module record does not list:
- * `export = x`, or CommonJS (`module.exports = …`, `exports.x = …`,
- * `Object.assign(module.exports, …)`, `Object.defineProperty(exports, …)`,
- * tsc's `__exportStar` and `__export`).
- */
 export const exportsOutsideRecord = (program: unknown): boolean => {
   let found = false;
   walk(

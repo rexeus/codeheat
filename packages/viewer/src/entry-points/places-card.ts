@@ -10,11 +10,8 @@ import { nonZeroStats } from "./evidence.js";
 import type { EntryKind } from "./evidence.js";
 import { rankBadge } from "./rank-badge.js";
 
-/** Places listed on the card. */
 const CARD_PLACES = 4;
-/** Places shown in the chart. */
 const CHART_PLACES = 6;
-/** Evidence numbers shown per place in the chart. */
 const KEY_NUMBERS = 3;
 
 const KIND_ICONS: Record<EntryKind, IconName> = {
@@ -129,11 +126,6 @@ const bodyOf = (
   };
 };
 
-/**
- * The card "Where to start": `places` best first, `topShare` the share of the
- * heat in the territories of the top ones, and `noPlaces` what to say when
- * there are none.
- */
 export const placesAnswer = (
   places: readonly EntryView[],
   topShare: number | null,

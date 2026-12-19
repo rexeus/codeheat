@@ -31,7 +31,6 @@ const judged = (
 
 const chronic: Heat = { kind: "chronic", hotWindows: 6, windows: 8 };
 
-/** Three files of no territory of interest that hold 4500 of the 6000 units of heat once a 1500-unit hotspot is added. */
 const FILLER = ["f1", "f2", "f3"].map((name) =>
   fileRecord(`z/${name}.ts`, "b"),
 );
@@ -59,7 +58,6 @@ describe("hotspotEntries", () => {
       [fileRecord("a/x.ts", "a", { heat: chronic })],
     );
 
-    // one 1500-unit hotspot of 6000 units: 0.25, times 1.25 for the fixes
     expect(entry?.score).toBeCloseTo(0.3125, 10);
     expect(entry?.kind).toBe("hotspot");
     expect(entry?.territories).toStrictEqual(["a"]);

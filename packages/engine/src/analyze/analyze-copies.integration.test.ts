@@ -12,12 +12,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 const day = (number: number): string =>
   `2026-05-${String(number).padStart(2, "0")}T12:00:00Z`;
 
-/**
- * Eight statements of four words each (32 words, 28 distinct runs of five).
- * The one word that `owner` fills is the only difference between two copies:
- * it breaks the 5 runs around it, so two copies share 23 of 33 runs.
- * A comment is no word, so `revision` changes the file and not its similarity.
- */
 const handler = (owner: string, revision: number): string =>
   [
     ...Array.from(
@@ -28,7 +22,6 @@ const handler = (owner: string, revision: number): string =>
     `// revision ${revision}`,
   ].join("\n");
 
-/** Eight statements that share no run of five words with `handler`. */
 const settings = (revision: number): string =>
   [
     ...Array.from(

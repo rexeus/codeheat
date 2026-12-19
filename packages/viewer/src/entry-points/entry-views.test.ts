@@ -160,7 +160,6 @@ describe("entryViewsOf entries about files", () => {
 
 const COMPLEXITY = { total: 50, mean: 1, max: 2 };
 
-/** One code file per territory with the heat `changes × (50 + 50)`, and a hot test file in t1. */
 const withHeat = (report: Report): Report => ({
   ...report,
   files: [
@@ -209,7 +208,6 @@ describe("topEntriesCodeHeat", () => {
       ),
     );
 
-    // 400 + 300 + 100 of 1,000 (the test file holds none); web, the fourth place, is left out.
     expect(topOf(report)).toBeCloseTo(0.8);
   });
 

@@ -10,7 +10,6 @@ import { concentrationOf } from "./concentration.js";
 const concentration = (report: Report) =>
   concentrationOf(report, indexTerritories(report.territories));
 
-/** Five territories: core leaks, web and forms hold, docs has too few changes, and test code. */
 const PARTS: PartSpec[] = [
   {
     id: "t1",
@@ -43,7 +42,6 @@ describe("concentrationOf", () => {
 
   it("sums the heat of the three hottest territories out of the real ones", () => {
     expect(result).toMatchObject({ kind: "some", top: 3 });
-    // core 40 % + web 20 % + docs 15 %; the test code is no territory
     expect(result.kind === "some" ? result.topShare : 0).toBeCloseTo(0.75);
   });
 

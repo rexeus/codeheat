@@ -1,5 +1,3 @@
-// Tests only: a real git repository in a temporary directory, isolated from
-// the machine's git configuration, with commits at fixed dates.
 import { Effect, FileSystem, Path } from "effect";
 import type { PlatformError, Scope } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
@@ -9,22 +7,11 @@ import { setScopedEnv } from "./scoped-env.js";
 
 export type TempRepository = {
   readonly directory: string;
-  /** Runs `git <args>` in the repository and returns its stdout; a failure is a defect. */
   readonly git: (...args: ReadonlyArray<string>) => Effect.Effect<string>;
-  /**
-   * Runs `git <args>` with author and committer dates set to `date` (ISO
-   * 8601), for commands that create a commit, such as `merge`, `revert`, and
-   * `cherry-pick`.
-   */
   readonly gitAt: (
     date: string,
     ...args: ReadonlyArray<string>
   ) => Effect.Effect<string>;
-  /**
-   * Writes `files` (relative path to content, creating directories), stages
-   * every change in the work tree, and commits at `date` (ISO 8601) with
-   * `message`. Commits even when nothing changed.
-   */
   readonly commit: (
     date: string,
     files?: Readonly<Record<string, string | Uint8Array>>,
@@ -32,12 +19,6 @@ export type TempRepository = {
   ) => Effect.Effect<void>;
 };
 
-/**
- * Creates a repository that is deleted when the scope closes.
- *
- * Git configuration of the machine is ignored for the scope's lifetime, also
- * for git processes the code under test starts.
- */
 export const makeTempRepository: Effect.Effect<
   TempRepository,
   PlatformError.PlatformError,

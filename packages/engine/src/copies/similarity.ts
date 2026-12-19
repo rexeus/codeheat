@@ -1,10 +1,7 @@
-// Owns how alike two files are: the overlap of the five-word runs they contain.
-
 const SHINGLE_SIZE = 5;
 const FNV_OFFSET = 0x81_1c_9d_c5;
 const FNV_PRIME = 0x01_00_01_93;
 
-/** FNV-1a over the code points of one word: 32 bits. */
 const hashWord = (word: string): number => {
   let hash = FNV_OFFSET;
   for (let index = 0; index < word.length; index += 1) {
@@ -13,14 +10,6 @@ const hashWord = (word: string): number => {
   return hash;
 };
 
-/**
- * The distinct runs of five consecutive words (see `tokenize`) of a file, each
- * as a 32-bit hash of its words in order; none for fewer than five words.
- * Hashing keeps the sets small and fast to build. Two different runs share a
- * hash with probability 2^-32, so two files of 50 000 runs each count about
- * one run too many in common, a change of 0.002% in their similarity:
- * collisions cost precision negligibly and are not corrected.
- */
 export const shinglesOf = (
   tokens: ReadonlyArray<string>,
 ): ReadonlySet<number> => {
@@ -36,7 +25,6 @@ export const shinglesOf = (
   return shingles;
 };
 
-/** `|a ∩ b| / |a ∪ b|`, 0 when both are empty. */
 export const jaccard = (
   a: ReadonlySet<number>,
   b: ReadonlySet<number>,

@@ -19,7 +19,6 @@ const MODULES: ReadonlyMap<string, ModuleRef> = new Map(
   ].map(([file = "", path = ""]) => [file, { path, kind: "package" }]),
 );
 
-/** A coupling of two files with the given strength and distance; `crossesModule` follows `MODULES`. */
 const coupling = (
   a: string,
   b: string,
@@ -61,7 +60,6 @@ describe("distantCouplings scores", () => {
       MODULES,
     );
 
-    // packages/core to packages/compiler is 2 hops, to tools/cli 4 hops.
     expect(result.map(({ score }) => score)).toEqual([1.661, 1.2925]);
     expect(result[0]?.modules).toEqual({
       a: "packages/core",

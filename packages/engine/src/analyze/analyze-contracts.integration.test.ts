@@ -16,11 +16,6 @@ const day = (number: number): string =>
 const CONTRACT = "packages/a/api/main.tsp";
 const CODE = "packages/b/src/use.ts";
 
-/**
- * Two packages: `a` owns code and a contract, `b` owns code. The first commit
- * adds everything; four more change the contract and `b`'s code together; the
- * last changes the contract alone.
- */
 const contractChangingWithCode = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit(day(1), {
@@ -120,7 +115,6 @@ layer(NodeServices.layer)("analyze contract modules and reasons", (it) => {
 
         const moduleA = report.modules.find((m) => m.path === "packages/a");
         const moduleB = report.modules.find((m) => m.path === "packages/b");
-        // a: the first commit and 5 contract changes; the 4 shared ones pull in b
         assert.deepStrictEqual(
           [moduleA?.files, moduleA?.commits, moduleA?.localCommits],
           [2, 6, 1],
@@ -128,7 +122,6 @@ layer(NodeServices.layer)("analyze contract modules and reasons", (it) => {
         assert.deepStrictEqual(moduleA?.partners, [
           { path: "packages/b", sharedCommits: 5, contractsOnly: false },
         ]);
-        // only the first commit changed a's implementation; the contract commits did not
         assert.deepStrictEqual(
           [moduleA?.interfaceCommits, moduleA?.implementationCommits],
           [1, 1],

@@ -69,7 +69,6 @@ describe("renderAnalysis coupling table", () => {
       ...report,
       files: report.files.map((file) =>
         Object.assign({}, file, {
-          // more commits than changes: a pull request of several commits
           revisions: 90,
           changes: changesByPath.get(file.path) ?? file.changes,
         }),
@@ -222,7 +221,6 @@ describe("renderAnalysis leaky interfaces", () => {
 
     const interfaces = section(plainView(report), "Leaky interfaces");
 
-    // the sample lists shared before billing; leakage 6 of 29 and 9 of 71 implementation changes
     expect(interfaces).toEqual([
       "leakage  changes  module            entry points",
       "    21%       29  packages/shared   packages/shared/src/index.ts",

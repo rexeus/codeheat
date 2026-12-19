@@ -1,13 +1,10 @@
-// Owns reading a candidate file and deciding whether it is analyzable text.
 import { Effect, FileSystem, Path } from "effect";
 import type { ByteSize } from "effect";
 
 import { measureComplexity } from "../metrics/complexity.js";
 import type { Complexity } from "../metrics/complexity.js";
 
-/** Larger files count as binary. */
 export const MAX_FILE_BYTES = 1_048_576;
-/** Text with longer lines on average counts as minified. */
 export const MAX_MEAN_LINE_LENGTH = 300;
 const BINARY_SNIFF_BYTES = 8192;
 
@@ -17,10 +14,6 @@ const isBinary = (bytes: Uint8Array): boolean =>
 const exceedsLimit = (size: ByteSize.ByteSize): boolean =>
   size > BigInt(MAX_FILE_BYTES);
 
-/**
- * The complexity of `<root>/<file>`, or undefined when the file cannot be
- * analyzed: unreadable (missing) or not a regular file (a directory, a device), binary, or minified.
- */
 export const measureSourceFile = (
   root: string,
   file: string,

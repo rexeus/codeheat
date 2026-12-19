@@ -5,14 +5,10 @@ import { h } from "../render/dom.js";
 import { formatCount, formatShare, plural } from "../render/format.js";
 import type { CoChange, PairSide, TerritoryPair } from "./pairs.js";
 
-/** Pairs listed on the card under the strongest one. */
 const CARD_PAIRS = 3;
-/** Pairs listed in the chart. */
 const CHART_PAIRS = 20;
-/** Shared changes from which the link is drawn at its thickest. */
 const THICKEST_AT = 40;
 
-/** A link between two names: solid, or dashed where some coupled files have no import between them, which the words beside it also say. */
 const link = (pair: TerritoryPair): HTMLElement => {
   const line = h("span", "pair-dash", "");
   line.dataset["hidden"] = String(pair.hiddenPairs > 0);
@@ -39,7 +35,6 @@ const end = (side: PairSide): HTMLElement =>
     ),
   );
 
-/** The strongest pair, drawn as two territories and the link between them, with the shared changes on it. */
 const strongest = (pair: TerritoryPair, limit: number): HTMLElement => {
   const line = h(
     "span",
@@ -154,7 +149,6 @@ const bodyOf = (model: CoChange, limit: number): AnswerBody => {
   };
 };
 
-/** The card "What changes together"; `limit` is the leak line that colors each territory of the strongest pair. */
 export const coChangeAnswer = (model: CoChange, limit: number): Answer => ({
   question: "What changes together",
   icon: "link",

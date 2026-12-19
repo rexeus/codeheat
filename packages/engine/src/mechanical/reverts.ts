@@ -1,13 +1,3 @@
-// Owns confirming that a revert undoes its original: the same line counts
-// mirrored are only a prefilter, because a commit that replaces a one-line fix
-// with another one-line fix has them too.
-//
-// A file is undone when the revert gave it back the object it had before the
-// original (the object ids of the raw entries the scan already read); a file
-// that was edited elsewhere in between is undone when the revert's patch for it
-// is the original's patch reversed, which needs `git log -p`. A pair is
-// confirmed when every analyzed file of both commits is undone, one way or the
-// other; anything git cannot show exactly leaves it unconfirmed.
 import { Effect, Stream } from "effect";
 
 import type { GitError } from "../git/git-errors.js";
@@ -16,20 +6,13 @@ import { PatchDigester } from "./patch-digest.js";
 import type { CommitDigests } from "./patch-digest.js";
 import type { CommitSignals, FileChange } from "./signals.js";
 
-/** A revert and the commit its message names, whose line counts mirror it. */
 export type RevertCandidate = {
   readonly revert: CommitSignals;
   readonly original: CommitSignals;
 };
 
-/** Commits per `git log -p`, so one batch of patches stays small in memory. */
 const BATCH_SIZE = 64;
 
-/**
- * Options that make `git log -p` print the same patch whatever the user's
- * configuration says about color, prefixes, renames, external diff tools, and
- * text conversion.
- */
 const PATCH_ARGS = [
   "--no-merges",
   "-p",
@@ -84,7 +67,6 @@ const readDigests = (
 
 const renameKey = ({ from, to }: FileChange): string => `${from}\0${to}`;
 
-/** Whether the revert's change gave the file back the object the original took away. */
 const restoresFile = (revert: FileChange, original: FileChange): boolean =>
   !revert.typeChanged &&
   !original.typeChanged &&
@@ -93,11 +75,6 @@ const restoresFile = (revert: FileChange, original: FileChange): boolean =>
   revert.blobs.old === original.blobs.new &&
   revert.blobs.new === original.blobs.old;
 
-/**
- * What a pair needs: `possible` false when it is ruled out, otherwise the paths
- * whose files the object ids do not show restored (none when they all are),
- * which the patches still have to confirm.
- */
 type Need =
   | { readonly possible: false }
   | { readonly possible: true; readonly paths: ReadonlySet<string> };
@@ -126,7 +103,6 @@ const needOf = ({ revert, original }: RevertCandidate): Need => {
   return { possible: true, paths: unrestored };
 };
 
-/** Whether the revert's patch for every path is the original's patch reversed. */
 const undoes = (
   { revert, original }: RevertCandidate,
   paths: ReadonlySet<string>,
@@ -145,11 +121,6 @@ const undoes = (
   });
 };
 
-/**
- * The reverts among `candidates` that undo the commit they name over the
- * analyzed files: by object ids where the files were restored exactly, by
- * comparing patches where they were edited in between.
- */
 export const readConfirmedReverts = (
   candidates: ReadonlyArray<RevertCandidate>,
 ): Effect.Effect<ReadonlySet<string>, GitError, Git> =>

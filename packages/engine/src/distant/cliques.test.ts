@@ -4,14 +4,12 @@ import { moduleRecord } from "../testing/module-record.js";
 import { findCliques } from "./cliques.js";
 import { moduleCoChange } from "./module-co-change.js";
 
-/** `count` commits that each touched exactly `paths`. */
 const commitsOf = (
   count: number,
   ...paths: ReadonlyArray<string>
 ): ReadonlyArray<ReadonlySet<string>> =>
   Array.from({ length: count }, () => new Set(paths));
 
-/** Modules a to e with ten counted changes each, ranked from five up. */
 const MODULES = ["a", "b", "c", "d", "e"].map((path) => moduleRecord(path, 10));
 
 const cliquesOf = (touched: ReadonlyArray<ReadonlySet<string>>) =>
@@ -223,7 +221,6 @@ describe("findCliques sub-groups", () => {
   });
 });
 
-/** 2k modules in k pairs that never change together, every other pair of modules changing together in three changes. */
 const adversarial = (pairs: number) => {
   const names = Array.from(
     { length: 2 * pairs },

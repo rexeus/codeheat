@@ -1,14 +1,7 @@
-// Owns indentation complexity: a language-agnostic proxy for structural
-// complexity, the sum of logical indentation levels over non-blank lines.
-
-/** Complexity of one file's text. */
 export type Complexity = {
-  /** Non-blank lines. */
   readonly loc: number;
   readonly total: number;
-  /** `total / loc`; 0 for a file without code lines. */
   readonly mean: number;
-  /** The deepest indentation level of any line. */
   readonly max: number;
 };
 
@@ -33,11 +26,6 @@ const leadingIndent = (line: string): Indent => {
   return { tabs, spaces };
 };
 
-/**
- * The file's space-indentation width: its most common increase in leading
- * spaces between consecutive code lines, clamped to 2..8. Ties pick the
- * smaller increase; a file without increases gets 4.
- */
 const detectIndentUnit = (indents: ReadonlyArray<Indent>): number => {
   const counts = new Map<number, number>();
   for (let index = 1; index < indents.length; index++) {
@@ -54,10 +42,6 @@ const detectIndentUnit = (indents: ReadonlyArray<Indent>): number => {
   return Math.min(MAX_INDENT_UNIT, Math.max(MIN_INDENT_UNIT, unit));
 };
 
-/**
- * Measures `text`. A tab is one level; spaces count `floor(spaces / unit)`
- * levels, with the unit detected per file. Blank lines are skipped.
- */
 export const measureComplexity = (text: string): Complexity => {
   const indents = text
     .split("\n")

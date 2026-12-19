@@ -13,7 +13,6 @@ const NODES = [
 const chronic: Heat = { kind: "chronic", hotWindows: 6, windows: 8 };
 const acute: Heat = { kind: "acute", hotWindows: 2, windows: 8 };
 
-/** A file of `territory` with `changes` changes and 10 lines (complexity 0): a heat of `changes × 10`. */
 const file = (
   territory: string,
   changes: number,

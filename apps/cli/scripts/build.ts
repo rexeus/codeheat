@@ -1,11 +1,3 @@
-/**
- * Bundles the CLI, the engine, the viewer assets, and Effect into one minified
- * `dist/codeheat.js`, so `npx codeheat` never depends on how a consumer's
- * package manager resolves Effect's peer ranges. Only Node built-ins and
- * `oxc-parser`, the package's one runtime dependency, stay external: the
- * parser is a native module with a binary per platform, which cannot be
- * bundled. `scripts/verify-bundle-externals.mjs` enforces that.
- */
 import { chmod } from "node:fs/promises";
 import path from "node:path";
 

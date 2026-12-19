@@ -23,5 +23,4 @@ export const entryFlag = Flag.String("entry").pipe(
 );
 export const sinceFlag = since.pipe(Flag.withDefault(DEFAULT_SINCE));
 
-/** `--since` without a default, for commands that must tell whether it was given. */
 export const explicitSinceFlag = since.pipe(Flag.optional);

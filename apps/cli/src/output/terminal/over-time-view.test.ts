@@ -8,7 +8,6 @@ import { makeStyle } from "./style.js";
 const plainSection = (report: Report): ReadonlyArray<string> =>
   overTimeSection(report, makeStyle(false));
 
-/** The sample report with its verdict replaced. */
 const withVerdict = (
   verdict: NonNullable<Report["erosion"]>["verdict"],
   windows = 6,

@@ -5,7 +5,6 @@ import type { SubjectKind } from "../changes/subject-kind.js";
 import { moduleRecord } from "../testing/module-record.js";
 import { measureFixes } from "./fix-density.js";
 
-/** A change of the given kind that touched `modules`. */
 const change = (
   subjectKind: SubjectKind,
   ...modules: ReadonlyArray<string>
@@ -48,7 +47,6 @@ describe("measureFixes of the repository", () => {
   });
 
   it("is known when few changes follow a convention but the share is at the threshold", () => {
-    // 1 in 20 is 5 %
     const { fixDensity } = measure([
       change("fix", "a"),
       ...Array.from({ length: 19 }, () => change("other", "a")),
@@ -64,7 +62,6 @@ describe("measureFixes of the repository", () => {
   });
 
   it("is unknown, not 0, when too few subjects follow a convention", () => {
-    // 1 in 21 is below 5 %
     const { fixDensity } = measure([
       change("fix", "a"),
       ...Array.from({ length: 20 }, () => change("other", "a")),

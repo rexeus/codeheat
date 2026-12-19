@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { SeriesWindow } from "../report/series.js";
 import { judgeErosion } from "./repository-erosion.js";
 
-/** A window with 100 changes of which the share `local` stays in one module; null for an inactive window. */
 const seriesWindow = (local: number | null, cost = 0.1): SeriesWindow => ({
   since: "2026-01-01T00:00:00.000Z",
   until: "2026-04-01T00:00:00.000Z",
@@ -84,7 +83,6 @@ describe("judgeErosion of a quiet repository", () => {
   });
 
   it("never calls a quiet end an improvement: inactive windows are left out", () => {
-    // a falling share followed by quiet is eroding, and a rising one improving, as without the quiet
     expect(verdictOf(0.9, 0.75, 0.6, 0.45, 0.3, null, null)).toBe("eroding");
     expect(verdictOf(0.3, 0.45, 0.6, 0.75, 0.9, null, null)).toBe("improving");
     expect(verdictOf(0.7, 0.66, 0.72, 0.68, 0.7, null)).toBe("holding");

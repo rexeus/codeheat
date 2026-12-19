@@ -10,10 +10,6 @@ import { inspectFrom } from "./inspect-from.js";
 
 const DATE = "2026-05-01T12:00:00Z";
 
-/**
- * `index.ts` exists at the root and in `pkg/`, where it is generated and so
- * outside the universe; `src/a.ts` only at the root.
- */
 const makeProject = Effect.gen(function* () {
   yield* TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
   const repo = yield* makeTempRepository;

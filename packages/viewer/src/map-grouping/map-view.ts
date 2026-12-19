@@ -1,6 +1,3 @@
-// Owns what the map shows: how its files are grouped, at which detail of the
-// territories, and which territory fills it. Every change is a function from
-// one view to the next, so the rules of what can be zoomed are in one place.
 import type { FileStats, Report } from "@codeheat/engine";
 
 import { buildTree } from "../layout/hierarchy.js";
@@ -15,27 +12,22 @@ export type Grouping = "territories" | "folders";
 
 export type MapView = {
   readonly grouping: Grouping;
-  /** The detail of the territories the files are grouped at. */
   readonly detail: number;
-  /** The id of the territory that fills the map, or `null` for all of them; only with `territories` grouping. */
   readonly zoom: string | null;
 };
 
-/** Grouped by territory at the recommended detail, as far as the report has territories; otherwise by folder. */
 export const initialView = (territories: Territories): MapView => ({
   grouping: territories.details.length === 0 ? "folders" : "territories",
   detail: territories.recommended,
   zoom: null,
 });
 
-/** `view` grouped the other way; folders have no territory to zoom to. */
 export const withGrouping = (view: MapView, grouping: Grouping): MapView => ({
   ...view,
   grouping,
   zoom: grouping === "folders" ? null : view.zoom,
 });
 
-/** `view` at another detail; a territory the new detail does not show is no longer zoomed to. */
 export const withDetail = (
   view: MapView,
   detail: number,
@@ -49,12 +41,6 @@ export const withDetail = (
       : null,
 });
 
-/**
- * `view` zoomed to the territory `id`, grouped by territory. Stays at the
- * detail that shows the territory, or moves to the recommended one, or to the
- * coarsest detail that shows it (a territory of a card at another detail); an
- * id no detail shows leaves the view as it is.
- */
 export const zoomedTo = (
   view: MapView,
   id: string,
@@ -71,23 +57,14 @@ export const zoomedTo = (
     : { grouping: "territories", detail, zoom: id };
 };
 
-/** `view` zoomed out to every territory. */
 export const zoomedOut = (view: MapView): MapView => ({ ...view, zoom: null });
 
-/** What the treemap draws for a view. */
 export type MapTree = {
   readonly root: DirectoryNode;
-  /** The territory that fills the map; `null` when the whole report is shown. */
   readonly zoomed: Group | null;
-  /** The files in the tree, for finding out whether a file can be shown without leaving the zoom. */
   readonly contains: (path: string) => boolean;
 };
 
-/**
- * The tree for `view` over `files`: the folders of every file, or a group per
- * territory at the view's detail, or the folders of one territory alone.
- * `keep` lists files that stay individual tiles.
- */
 export const treeOf = (
   view: MapView,
   territories: Territories,

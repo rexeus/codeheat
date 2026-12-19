@@ -1,4 +1,3 @@
-// Owns turning one `git log` invocation into parsed commits.
 import { Effect, Stream } from "effect";
 
 import type { GitError } from "../git/git-errors.js";
@@ -6,12 +5,10 @@ import { Git } from "../git/git.js";
 import { LogParser } from "./parse-log.js";
 import type { Commit } from "./parse-log.js";
 
-/** Arguments that make `git log` print what `LogParser` reads (see its header). */
 const LOG_FORMAT_ARGS = [
   "--no-merges",
   "-M",
   "--raw",
-  // Full object ids: an abbreviated one gains `...` under GIT_PRINT_SHA1_ELLIPSIS.
   "--no-abbrev",
   "--numstat",
   "-z",
@@ -19,11 +16,6 @@ const LOG_FORMAT_ARGS = [
   "--format=%x01%H%x00%ct%x00%B",
 ] as const;
 
-/**
- * The commits `git log <selection>` prints, in the order it prints them, in
- * the format `LogParser` reads. `selection` must not set the output format;
- * `stdin` is written to the process (for `--stdin`).
- */
 export const streamCommits = (
   selection: ReadonlyArray<string>,
   stdin?: string,

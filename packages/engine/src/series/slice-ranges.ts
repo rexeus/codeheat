@@ -1,23 +1,11 @@
-// Owns how the span of the series is cut into its consecutive windows.
-
-/** The most windows a series has, so the report stays small however long the history. */
 const MAX_SERIES_WINDOWS = 12;
 
-/** The series covers at least this many months, or the whole history if it is shorter, whatever the analysis window is. */
 export const SERIES_MIN_MONTHS = 24;
 
-/** The length a series window aims at: a quarter of a year. */
 const QUARTER_MS = (365.25 / 4) * 24 * 60 * 60 * 1000;
 
-/** The time range of one series window as ISO 8601 UTC timestamps. */
 export type SliceRange = { readonly since: string; readonly until: string };
 
-/**
- * Cuts `since`..`until` into equal windows of about a quarter each, at most
- * `MAX_SERIES_WINDOWS`, the last one ending at `until`; oldest first. A range
- * shorter than one and a half quarters is not cut at all: one window
- * has no series.
- */
 export const sliceRanges = ({
   since,
   until,
@@ -32,7 +20,6 @@ export const sliceRanges = ({
     return [];
   }
   const length = (end - start) / count;
-  // The ends are the given strings, so that rounding never moves the window.
   const boundary = (index: number): string => {
     if (index === 0) {
       return since;
@@ -47,7 +34,6 @@ export const sliceRanges = ({
   }));
 };
 
-/** The times in seconds since the epoch at which each window after the first starts, for `sliceSeries`. */
 export const sliceStarts = (
   ranges: ReadonlyArray<SliceRange>,
 ): ReadonlyArray<number> =>

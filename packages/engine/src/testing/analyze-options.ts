@@ -1,8 +1,6 @@
-// Tests only: `analyze` options for a temporary repository, with the defaults tests share.
 import type { AnalyzeOptions } from "../analyze/analyze.js";
 import type { TempRepository } from "./temp-repository.js";
 
-/** Analyzes the whole repository over the last 12 months, without reading any imports, unless `overrides` say otherwise. */
 export const analyzeOptionsFor = (
   repo: Pick<TempRepository, "directory">,
   overrides: Partial<AnalyzeOptions> = {},

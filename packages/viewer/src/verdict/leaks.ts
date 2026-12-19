@@ -5,29 +5,18 @@ import type {
   TerritoryIndex,
 } from "../territories/territory-index.js";
 
-/** A real territory with enough changes to judge, and how it holds up. */
 type JudgedTerritory = {
   readonly territory: Territory;
   readonly containment: number;
   readonly leaks: boolean;
 };
 
-/** Which real territories were judged, which of them leak, and how much of the repository's change effort each group holds. */
 export type Leaks = {
-  /** The judged territories, hottest first. */
   readonly judged: readonly JudgedTerritory[];
   readonly leaking: number;
-  /** The share of all the repository's heat held by the leaking territories, 0..1. */
   readonly heatShare: number;
 };
 
-/**
- * The territories the engine judged for the verdict (`Report.verdict`:
- * `judged` and `leaking`, hottest first), each with how much of its changes
- * stay inside. A territory's `heatShare` is already its part of all the heat,
- * so the shares are of the repository, not of the judged territories alone.
- * `null` without a judged territory.
- */
 export const leaksOf = (
   { verdict }: Report,
   territories: TerritoryIndex,

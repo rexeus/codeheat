@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { territoryNode } from "../testing/reports.js";
 import { indexTerritories, territoryName } from "./territory-index.js";
 
-// root > core > (core/src, core/rest); the recommended detail shows core/src, core/rest, and docs.
 const nodes = [
   territoryNode("t1", ".", { children: ["t2", "t5"], fit: null }),
   territoryNode("t2", "core", { parent: "t1", children: ["t3", "t4"] }),

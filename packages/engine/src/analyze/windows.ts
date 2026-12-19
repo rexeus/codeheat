@@ -1,4 +1,3 @@
-// Owns the windows an analysis covers and reading their history in one pass.
 import { DateTime, Effect } from "effect";
 
 import type { GitError } from "../git/git-errors.js";
@@ -23,17 +22,14 @@ import type {
   TimeRange,
 } from "./analysis-window.js";
 
-/** The latest window and, when comparing, the one right before it. */
 export type Windows = {
   readonly current: TimeRange;
   readonly previous: TimeRange | null;
 };
 
-/** The history of each window; `previous` is null exactly when the windows have none. */
 export type WindowHistories = {
   readonly current: History;
   readonly previous: History | null;
-  /** The consecutive slices of the series span (see `seriesSinceOf`), oldest first; none when it is too short to cut. */
   readonly series: ReadonlyArray<SeriesSlice>;
 };
 
@@ -46,13 +42,6 @@ const NO_HISTORY: History = {
   mechanical: countKinds([]),
 };
 
-/**
- * Where the series starts: the start of the latest window, or
- * `SERIES_MIN_MONTHS` before its end if that is earlier, so the series covers
- * at least that long whatever `--since` says; and never before the oldest
- * commit (`oldestCommit`, in seconds since the epoch, null without commits),
- * so a repository younger than that is cut over its whole history. An ISO time.
- */
 const seriesSinceOf = (
   { since, until }: TimeRange,
   oldestCommit: number | null,
@@ -70,7 +59,6 @@ const seriesSinceOf = (
   ).toISOString();
 };
 
-/** Resolves `compare` to two adjacent windows; without it, `since` to one. */
 export const resolveWindows = (options: {
   readonly since: string;
   readonly compare?: string | undefined;
@@ -81,19 +69,12 @@ export const resolveWindows = (options: {
       )
     : resolveComparisonRanges(options.compare);
 
-/** The histories of a repository without commits. */
 export const noHistories = ({ previous }: Windows): WindowHistories => ({
   current: NO_HISTORY,
   previous: previous === null ? null : NO_HISTORY,
   series: [],
 });
 
-/**
- * Reads the history of every window and of the series in one pass over the
- * log, which starts at the earliest of them. `oldestCommit` is the time in
- * seconds since the epoch of the oldest reachable commit, null for a
- * repository without commits.
- */
 export const readWindows = (
   { current, previous }: Windows,
   options: Omit<HistoryOptions, "since" | "until">,
@@ -122,11 +103,6 @@ export const readWindows = (
   );
 };
 
-/**
- * The report's `comparison` for the windows and their histories: null unless
- * comparing. `oldestCommit` is the time in seconds since the epoch of the
- * oldest reachable commit, null for a repository without commits.
- */
 export const comparisonOf = (
   { previous }: Windows,
   histories: WindowHistories,
@@ -144,12 +120,6 @@ export const comparisonOf = (
           Date.parse(previous.since) < oldestCommit * 1000,
       };
 
-/**
- * The report's `window`: the range of the latest window with the counts of
- * its history, and when the newest commit of the repository was made
- * (`head`, the commit `HEAD` points to; null without commits), whatever the
- * range.
- */
 export const reportWindow = (
   current: TimeRange,
   counts: Pick<Report["window"], "commits" | "realCommits" | "couplingCommits">,

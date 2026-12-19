@@ -1,5 +1,3 @@
-// Owns the entry points of kind `coupling`: files in different territories that
-// keep changing together although no import links them.
 import { isJudgeablePair } from "../distant/distant-couplings.js";
 import type { Coupling } from "../report/report.js";
 import { evidenceOf } from "./candidate.js";
@@ -8,18 +6,6 @@ import type { FileHeat } from "./file-heat.js";
 import type { EntryLimits } from "./limits.js";
 import { COUPLING_VERDICT, couplingMove } from "./moves.js";
 
-/**
- * The hidden couplings (see `Coupling.imports`: `none`; a coupling whose
- * relation is unknown never qualifies) between files that lie in different
- * territories of `places.areaOfFile` (the territory each file belongs to at the
- * recommended detail; a file without one, such as a contract, is left out) and
- * are judgeable (see `isJudgeablePair`: no test code, no two contract files),
- * with at least `limits.minEntryCouplingChanges` shared changes. The score is
- * the share of all the production code's heat that the two files hold (`heat.share`) times `Coupling.degree`, how tightly the two change
- * together. Of several pairs between the same two territories, only the best
- * is listed. `places.territoryOf` maps a path to its finest territory, for the
- * entry's `territories`.
- */
 export const couplingEntries = (
   couplings: ReadonlyArray<Coupling>,
   places: {

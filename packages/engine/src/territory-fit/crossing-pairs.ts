@@ -1,17 +1,13 @@
-// Owns counting the coupled file pairs that cross a territory's boundary.
 import { Order } from "effect";
 
 import { isJudgeablePair } from "../distant/distant-couplings.js";
 import type { Coupling } from "../report/report.js";
 
-/** The pairs that leave one territory for another. */
 export type Crossings = {
   readonly pairs: number;
-  /** Pairs no import links. */
   readonly hidden: number;
 };
 
-/** The crossings of every area, and of every pair of areas, nested as `lower id -> higher id`. */
 export type AreaCrossings = {
   readonly ofArea: ReadonlyMap<string, Crossings>;
   readonly ofPair: ReadonlyMap<string, ReadonlyMap<string, Crossings>>;
@@ -26,13 +22,6 @@ const add = (tally: Tally | undefined, hidden: boolean): Tally => {
   return own;
 };
 
-/**
- * The coupled pairs (see `isJudgeablePair`: no test code, no two contract
- * files) of which one file lies in one area and the other in a different one,
- * counted for each of the two areas and for the pair of areas; `areaOfFile`
- * maps a path to its area. Pairs with a file that has no area, or in an area
- * of `ignored`, count for none.
- */
 export const crossingPairs = (
   couplings: ReadonlyArray<Coupling>,
   areaOfFile: ReadonlyMap<string, string>,
@@ -65,13 +54,11 @@ export const crossingPairs = (
   return { ofArea, ofPair };
 };
 
-/** No crossing at all, for a report without a recommended detail. */
 export const NO_CROSSINGS: AreaCrossings = {
   ofArea: new Map(),
   ofPair: new Map(),
 };
 
-/** The pairs between areas `a` and `b`, which both of them count among their own; none when no pair crosses between them. */
 export const crossingsBetween = (
   { ofPair }: AreaCrossings,
   a: string,

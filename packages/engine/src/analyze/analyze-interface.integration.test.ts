@@ -23,16 +23,6 @@ const leakyIndex = "packages/leaky/src/index.ts";
 const [leakyX, leakyY] = ["packages/leaky/src/x.ts", "packages/leaky/src/y.ts"];
 const plain = "packages/plain/util.ts";
 
-/**
- * `stable` exports src/index.ts; `leaky` has main in dist/ with a src twin;
- * `plain` has no entry point. Counted commits (the setup commit predates the window):
- *
- * stable: 1 a, 2 b, 3 a + a.test, 4 a.test, 5 index, 6 a + b, 7 b; commit 4
- *   is neither interface nor implementation, commit 5 is interface only
- * leaky: 8 x + index, 9 x + index, 10 y, 11 x + y + index, 12 x, 13 only index,
- *   14 x + plain, 15 y + index + plain
- * plain: 14, 15, 16
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {
@@ -95,7 +85,6 @@ layer(NodeServices.layer)("analyze interface churn", (it) => {
             ],
           ]),
         );
-        // leaky: 4 of its 7 implementation commits (8, 9, 11, 15) also touched index.ts
         assert.deepStrictEqual(Object.fromEntries(churn), {
           "packages/stable": [[stableIndex], 1, 5, 0, false],
           "packages/leaky": [[leakyIndex], 5, 7, 0.5714, true],
@@ -151,8 +140,6 @@ layer(NodeServices.layer)("analyze --entry", (it) => {
       const stable = report.modules.find(
         (module) => module.path === "packages/stable",
       );
-      // x.ts changed in commits 8, 9, 11, 12, 14. Implementation is then index.ts
-      // and y.ts: 8, 9, 10, 11, 13, 15, of which 8, 9, 11 also touched x.ts.
       assert.deepStrictEqual(
         [
           leaky?.entryPoints,

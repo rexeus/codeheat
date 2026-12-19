@@ -1,6 +1,5 @@
 import type { Report } from "@codeheat/engine";
 
-/** Which way the design moves, for an arrow beside the words. */
 export type TrendDirection = "worse" | "better" | "steady" | "none";
 
 export type Trend = {
@@ -15,11 +14,6 @@ const TRENDS = {
   unknown: { direction: "none", label: "No trend yet" },
 } as const satisfies Record<string, Trend>;
 
-/**
- * How the share of changes that stay in one module moved over the last
- * quarters (`erosion.verdict`). The engine calls a trend only from
- * `thresholds.minVerdictWindows` quarters on; with fewer it says so.
- */
 export const trendOf = ({ erosion, thresholds }: Report): Trend => {
   const verdict = erosion?.verdict ?? "unknown";
   if (

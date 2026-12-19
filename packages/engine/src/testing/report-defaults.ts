@@ -1,5 +1,3 @@
-// Tests only: the thresholds of an analysis with default limits, for tests that
-// build a whole Report by hand.
 import type { Report } from "../report/report.js";
 
 export const DEFAULT_THRESHOLDS: Report["thresholds"] = {
@@ -45,7 +43,6 @@ export const DEFAULT_THRESHOLDS: Report["thresholds"] = {
   maxFileBytes: 1_048_576,
 };
 
-/** The design-fit lists of a report, all empty, and no territories. */
 export const NO_DESIGN_FINDINGS = {
   verdict: {
     level: "unknown",

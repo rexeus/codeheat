@@ -24,11 +24,6 @@ const filesOfChange = (version: number): ReadonlyArray<string> => {
   return version < 12 ? ["billing/b.ts", "web/a.ts"] : ["auth/a.ts"];
 };
 
-/**
- * Three folders of three files. Counted changes: six touch billing alone,
- * six touch billing and web together (the first three of them fixes), five
- * touch auth alone.
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit(
@@ -171,7 +166,6 @@ layer(NodeServices.layer)("analyze verdict", (it) => {
         const pathOf = new Map(
           territories.nodes.map(({ id, path }) => [id, path]),
         );
-        // billing (heat 144) and web (90) leak into each other, auth (100) holds
         assert.deepStrictEqual(
           {
             level: verdict.level,

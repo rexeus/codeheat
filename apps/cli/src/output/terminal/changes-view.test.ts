@@ -19,7 +19,6 @@ describe("biggest changes", () => {
     const view = plainView();
 
     expect(view).toContain("Biggest changes against 2024-09-29 to 2025-09-29");
-    // analyze.test.ts (+0.22) is a test file and styles.css (+0.28) is new: neither is warming
     expect(section(view, "Warming files")).toEqual([
       "change  score  before  path",
       " +0.31   0.97    0.66  packages/billing/src/invoice.ts",
@@ -32,7 +31,6 @@ describe("biggest changes", () => {
 
   it("lists the three highest-ranked source files without revisions in the previous window", () => {
     const report = sampleReport();
-    // a newly active test file ranked above the others must stay out
     const files = report.files.map((file) =>
       file.path === "packages/billing/src/invoice.test.ts"
         ? Object.assign({}, file, {
@@ -110,7 +108,6 @@ describe("biggest changes without changes", () => {
 
   it("escapes control characters in the paths it lists", () => {
     const report = sampleReport();
-    // No couplings: the renamed file would be missing from the coupled files.
     const hostile = {
       ...report,
       couplings: [],

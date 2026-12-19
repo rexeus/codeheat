@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { fileRecord } from "../testing/file-record.js";
 import { fileHeatOf } from "./file-heat.js";
 
-/** A file with `changes × (loc + complexity)` units of heat. */
 const file = (path: string, changes: number, loc: number, complexity: number) =>
   fileRecord(path, "t1", {
     changes,
@@ -12,7 +11,6 @@ const file = (path: string, changes: number, loc: number, complexity: number) =>
   });
 
 describe("fileHeatOf", () => {
-  // heats of 30, 50, and 20
   const heat = fileHeatOf([
     file("a.ts", 2, 10, 5),
     file("b.ts", 1, 40, 10),
@@ -29,7 +27,6 @@ describe("fileHeatOf", () => {
   });
 
   it("scales the heat of each file by its weight", () => {
-    // 30 × 1 + 50 × 0.5 of 100
     expect(
       heat.weighted([
         ["a.ts", 1],

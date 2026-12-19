@@ -1,13 +1,10 @@
-// Owns turning `--since` input into the absolute analysis window.
 import { DateTime, Effect, Option, Schema } from "effect";
 
-/** `since` is neither `<n>d|w|m|y` nor an ISO date (`YYYY-MM-DD`), or it is not a representable date in the past. */
 export class InvalidSince extends Schema.TaggedError<InvalidSince>()(
   "InvalidSince",
   { input: Schema.String },
 ) {}
 
-/** The time range of an analysis as ISO 8601 UTC timestamps. */
 export type TimeRange = { readonly since: string; readonly until: string };
 
 const RELATIVE = /^([1-9]\d*)([dwmy])$/u;
@@ -33,7 +30,6 @@ const parseRelative = (
     : Option.some(countBack(now, Number(amount)));
 };
 
-// A date that rolled over (2026-02-30 becoming March 2) no longer formats to its input.
 const parseIsoDate = (since: string): Option.Option<DateTime.Utc> =>
   ISO_DATE.test(since)
     ? Option.filter(DateTime.make(since), (date) =>
@@ -41,18 +37,10 @@ const parseIsoDate = (since: string): Option.Option<DateTime.Utc> =>
       )
     : Option.none();
 
-// Counting back far enough leaves the range of JavaScript dates, which yields an invalid date.
 const isUsableStart = (start: DateTime.Utc, now: DateTime.Utc): boolean =>
   Number.isFinite(DateTime.toEpochMillis(start)) &&
   !DateTime.isGreaterThan(start, now);
 
-/**
- * Resolves `since` to a range ending at the current `Clock` time.
- *
- * `<n>d|w|m|y` counts back n days, weeks, calendar months, or calendar years
- * from now; an ISO date starts at midnight UTC of that day. A start after now
- * or beyond the dates JavaScript can represent is invalid.
- */
 export const resolveTimeRange = (
   since: string,
 ): Effect.Effect<TimeRange, InvalidSince> =>
@@ -71,24 +59,16 @@ export const resolveTimeRange = (
     };
   });
 
-/** `compare` is not a `<n>d|w|m|y` duration, or counting it back twice leaves the dates JavaScript can represent. */
 export class InvalidCompare extends Schema.TaggedError<InvalidCompare>()(
   "InvalidCompare",
   { input: Schema.String },
 ) {}
 
-/** The latest window and the window of the same length right before it. */
 export type ComparisonRanges = {
   readonly current: TimeRange;
-  /** Ends where `current` starts. */
   readonly previous: TimeRange;
 };
 
-/**
- * Resolves `compare`, a `<n>d|w|m|y` duration, to the window ending now and
- * the one before it. The previous window counts back from the start of the
- * current one, so calendar months and years stay whole in both.
- */
 export const resolveComparisonRanges = (
   compare: string,
 ): Effect.Effect<ComparisonRanges, InvalidCompare> =>

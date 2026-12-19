@@ -1,9 +1,5 @@
 import { spawnSync } from "node:child_process";
 
-// Publishing is reserved for the release workflow, which authenticates to npm
-// through trusted publishing (OIDC). A local publish would bypass provenance
-// and the checks that gate the workflow, so refuse anything that is not the
-// release workflow running on GitHub Actions with an OIDC token available.
 const env = process.env;
 /** @param {string | undefined} value */
 const present = (value) => value !== undefined && value !== "";

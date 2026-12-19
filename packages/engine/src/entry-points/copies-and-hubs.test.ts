@@ -30,7 +30,6 @@ describe("copiesEntries", () => {
   it("scores the heat of the copies times the share of the changes touching several that touched all", () => {
     const [entry] = copies([family()]);
 
-    // heat 2 / 10, lockstep 8 / 10
     expect(entry?.score).toBeCloseTo(0.16, 10);
     expect(entry?.kind).toBe("copies");
     expect(entry?.files).toStrictEqual(["a/x.ts", "b/x.ts"]);
@@ -95,7 +94,6 @@ describe("hubEntries", () => {
   it("scores the heat of the hub plus the part of its listed dependents that went along, times the share of its dependents that changed with it", () => {
     const [entry] = hubs([hub()]);
 
-    // heat (1 + 6/10 + 4/10) / 10, ripple 10 / 20
     expect(entry?.score).toBeCloseTo(0.1, 10);
     expect(entry?.kind).toBe("hub");
     expect(entry?.files).toStrictEqual(["lib/hub.ts"]);

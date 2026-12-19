@@ -8,8 +8,6 @@ import { makeTempRepository } from "../testing/temp-repository.js";
 import type { TempRepository } from "../testing/temp-repository.js";
 import type { History, HistoryOptions } from "./history.js";
 
-// Ten distinct lines keep a file similar enough for git to detect a rename
-// after one appended line.
 const tenLines = Array.from(
   { length: 10 },
   (_, index) => `line ${index}\n`,
@@ -26,13 +24,11 @@ const history = (
     ...options,
   }).pipe(Effect.provide(Git.layer(repo.directory)));
 
-/** Each real change's touched paths, sorted. */
 const pathsOfChanges = (result: History): Array<Array<string>> =>
   result.changes.map(({ files }) =>
     Array.from(files, (id) => result.paths[id] ?? "").toSorted(),
   );
 
-/** a.ts is created, edited, renamed to b.ts, edited, renamed to c.ts, edited. */
 const commitRenamedTwice = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2026-03-01T12:00:00Z", {
@@ -64,7 +60,6 @@ layer(NodeServices.layer)("readHistory", (it) => {
           universe: new Set(["c.ts", "other.ts"]),
         });
 
-        // creation and three edits; the two renames keep every byte and add none
         assert.deepStrictEqual(result.files.get("c.ts"), {
           revisions: 4,
           changes: 4,
@@ -89,7 +84,6 @@ layer(NodeServices.layer)("readHistory", (it) => {
         universe: new Set(["c.ts", "other.ts"]),
       });
 
-      // the two renames are mechanical and no change
       assert.deepStrictEqual(pathsOfChanges(result), [
         ["c.ts"],
         ["c.ts"],
@@ -167,7 +161,6 @@ layer(NodeServices.layer)("readHistory lives of a path and renames", (it) => {
 
         const result = yield* history(repo, { universe: new Set(["a.ts"]) });
 
-        // b.ts's creation; its move onto a.ts adds none
         assert.deepStrictEqual(result.files.get("a.ts"), {
           revisions: 1,
           changes: 1,
@@ -191,7 +184,6 @@ layer(NodeServices.layer)("readHistory lives of a path and renames", (it) => {
 
         const result = yield* history(repo, { universe: new Set(["a.ts"]) });
 
-        // b.ts's creation, not its rename; the dead a.ts is a different file
         assert.deepStrictEqual(result.files.get("a.ts"), {
           revisions: 1,
           changes: 1,
@@ -277,9 +269,6 @@ layer(NodeServices.layer)("readHistory universe and window", (it) => {
         universe: new Set(["c.ts", "b.ts"]),
       });
 
-      // the edit of b.ts on 03-04 is a revision; the rename of b.ts to c.ts on
-      // 03-05 is a commit of the window that adds none; the edit of c.ts on
-      // 03-06 is outside the window
       assert.strictEqual(result.files.get("c.ts")?.revisions, 1);
       assert.strictEqual(result.commits.length, 2);
     }),
@@ -340,11 +329,9 @@ layer(NodeServices.layer)("readHistoryHalves", (it) => {
             skipCommits: new Set(),
             universe: new Set(["c.ts", "other.ts"]),
           },
-          // the commit at exactly this time belongs to the recent half
           Date.parse("2026-03-04T12:00:00Z") / 1000,
         ).pipe(Effect.provide(Git.layer(repo.directory)));
 
-        // recent: the edit and the last edit; earlier: creation and edit; the renames add none
         assert.deepStrictEqual(recent.files.get("c.ts"), {
           revisions: 2,
           changes: 2,

@@ -8,7 +8,6 @@ import { createPanel } from "./panel.js";
 import { createTooltip } from "./tooltip.js";
 import { createTreemapView } from "./treemap-view.js";
 
-/** Builds the tooltip, panel and treemap; every selection change goes to `select`. */
 export const createParts = (
   report: Report,
   modules: ModuleIndex,

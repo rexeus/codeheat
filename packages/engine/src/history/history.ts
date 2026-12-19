@@ -1,6 +1,3 @@
-// Owns what the analysis window's commits say about the universe's files:
-// revisions, changed lines, and which files changed together. One read of the
-// log is divided into the windows of an analysis and the slices of its series.
 import { Effect } from "effect";
 
 import { groupChanges } from "../changes/group.js";
@@ -17,68 +14,40 @@ import { scanCommits } from "./scan.js";
 import type { Entry } from "./scan.js";
 import { sliceSeries } from "./slices.js";
 
-/** The window's activity on one file, under its current path. */
 type FileHistory = {
-  /** Commits that touched the file. */
   readonly revisions: number;
-  /**
-   * Logical changes that touched the file, of any size: the unit a coupling's
-   * shared count is measured in, so ratios of shared counts use this and not
-   * `revisions`.
-   */
   readonly changes: number;
   readonly linesAdded: number;
   readonly linesDeleted: number;
 };
 
-/** A commit that touched the universe. */
 type HistoryCommit = {
-  /**
-   * Why the commit is mechanical (see `MechanicalKind`), or undefined for a
-   * real change. A mechanical commit adds no revisions, churn, or coupling.
-   */
   readonly mechanical?: MechanicalKind | undefined;
 };
 
 export type History = {
-  /** The universe paths; a file id is an index into this list. */
   readonly paths: ReadonlyArray<string>;
-  /** Per commit that touched the universe. */
   readonly commits: ReadonlyArray<HistoryCommit>;
-  /**
-   * The real changes among them: what coupling, cohesion, and interface churn
-   * count. A change is one commit, or the commits of one pull request or
-   * ticket (see `groupChanges`).
-   */
   readonly changes: ReadonlyArray<LogicalChange>;
-  /** How `commits` were grouped into `changes`. */
   readonly logicalChanges: {
     readonly by: GroupedBy;
     readonly count: number;
-    /** The most commits one change holds. */
     readonly largest: number;
   };
-  /** Only files with at least one revision; mechanical commits give none. */
   readonly files: ReadonlyMap<string, FileHistory>;
-  /** How many of `commits` are mechanical, per kind. */
   readonly mechanical: MechanicalCounts;
 };
 
 export type HistoryOptions = {
-  /** ISO timestamps bounding the window. */
   readonly since: string;
   readonly until: string;
-  /** Commits whose changes are ignored, such as the boundary of a shallow clone. */
   readonly skipCommits: ReadonlySet<string>;
-  /** Current paths that count; changes to any other path are dropped. */
   readonly universe: ReadonlySet<string>;
 };
 
-/** The commits of a window that are not mechanical. */
 export const realCommitCount = ({ commits }: History): number =>
   commits.filter(({ mechanical }) => mechanical === undefined).length;
 
-/** Adds one commit's lines in each of its files to the activity so far. */
 const addActivity = (
   fileHistories: Map<number, FileHistory>,
   { files, added, deleted }: Entry,
@@ -94,7 +63,6 @@ const addActivity = (
   }
 };
 
-/** Credits each logical change to the files it touched. */
 const countChanges = (
   fileHistories: Map<number, FileHistory>,
   changes: ReadonlyArray<LogicalChange>,
@@ -109,10 +77,6 @@ const countChanges = (
   }
 };
 
-/**
- * Builds the history of the commits that fall in one window. A mechanical
- * commit stays a commit of the window but adds no revisions or lines.
- */
 const buildHistory = (
   paths: ReadonlyArray<string>,
   entries: ReadonlyArray<Entry>,
@@ -166,42 +130,18 @@ const indexPaths = (options: HistoryOptions) => {
   return { paths, fileIds: new Map(paths.map((path, id) => [path, id])) };
 };
 
-/** One slice of the series and the time range it covers. */
 export type SeriesSlice = {
   readonly range: SliceRange;
   readonly history: History;
 };
 
-/** How one read of the log is divided into the windows an analysis needs. */
 export type HistoryParts = {
-  /** ISO time at which the windows start: the one before the latest when comparing, else the latest. */
   readonly windowsSince: string;
-  /** Seconds since the epoch: the commits from here on make the window the report describes. */
   readonly currentFrom: number;
-  /** When comparing, the seconds at which the window before it starts; it ends at `currentFrom`. Null otherwise. */
   readonly previousFrom: number | null;
-  /** ISO time at which the series starts; it ends at `options.until`. */
   readonly seriesSince: string;
 };
 
-/**
- * Reads the non-merge commits from `options.since`, newest to oldest, once,
- * and divides them: `current` is the window from `parts.currentFrom`, `previous`
- * the one before it when comparing, and `series` the commits from
- * `parts.seriesSince` cut into slices (see `sliceSeries`), whatever the other
- * two cover. `options.since` must not be later than `parts.windowsSince` or
- * `parts.seriesSince`. Renames and deletions are followed across every
- * boundary.
- *
- * What the windows say is what reading just their span (from
- * `parts.windowsSince`) would say: reverts, re-lands, and duplicates are
- * looked for inside it, and so are the merges that group commits into pull
- * requests (see `classifierFor`). The slices are classified and grouped the
- * same way over the series span, so a commit can be mechanical in a slice and
- * not in the window, or the other way. A slice is grouped from its own commits.
- *
- * Git must run in the repository root, and the repository needs a `HEAD`.
- */
 export const readHistories = (
   options: HistoryOptions,
   parts: HistoryParts,

@@ -33,7 +33,6 @@ layer(NodeServices.layer)("analyze interface of a barrel package", (it) => {
           [impl]: "0\n",
           [apiTest]: "0\n",
         });
-        // commits 1 to 5 change impl.ts and src/index.ts; 6 only the test in __tests__
         for (const number of [1, 2, 3, 4, 5]) {
           yield* repo.commit(day(number), {
             [impl]: `${number}\n`,
@@ -48,7 +47,6 @@ layer(NodeServices.layer)("analyze interface of a barrel package", (it) => {
         const barrel = report.modules.find(
           (module) => module.path === "packages/barrel",
         );
-        // the commit changing only __tests__/api.ts is no implementation commit: 5 of 5 leaked
         assert.deepStrictEqual(
           [
             barrel?.entryPoints,

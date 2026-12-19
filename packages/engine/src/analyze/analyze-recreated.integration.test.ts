@@ -16,7 +16,6 @@ layer(NodeServices.layer)("analyze recreated paths", (it) => {
       Effect.gen(function* () {
         yield* setNow;
         const repo = yield* makeTempRepository;
-        // the dead a.ts changes with shared.ts in three commits
         for (const version of [1, 2, 3]) {
           yield* repo.commit(`2026-05-0${version}T12:00:00Z`, {
             "a.ts": `${version}\n`,
@@ -25,7 +24,6 @@ layer(NodeServices.layer)("analyze recreated paths", (it) => {
         }
         yield* repo.git("rm", "a.ts");
         yield* repo.commit("2026-05-04T12:00:00Z");
-        // the new a.ts changes with fresh.ts in three commits
         for (const version of [5, 6, 7]) {
           yield* repo.commit(`2026-05-0${version}T12:00:00Z`, {
             "a.ts": `${version}\n`,

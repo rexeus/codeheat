@@ -4,7 +4,6 @@ import type { Trend, TrendDirection } from "../verdict/trend.js";
 import { icon } from "./icon.js";
 import type { IconName } from "./icon.js";
 
-/** The icon beside a level's name; the name says it, the icon and the color only repeat it. */
 const VERDICT_ICONS: Record<VerdictLevel, IconName> = {
   holds: "shield",
   mixed: "leak",
@@ -19,10 +18,6 @@ const TREND_ICONS: Record<TrendDirection, IconName> = {
   none: "steady",
 };
 
-/**
- * Fills the line beside the question: the verdict as a badge, the trend, and,
- * when there is no verdict, why not and what to try.
- */
 export const renderHeadline = (
   {
     badge,

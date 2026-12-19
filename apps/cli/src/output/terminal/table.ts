@@ -1,9 +1,7 @@
-// Owns column alignment for terminal tables, measured before styling is applied.
 import type { Style } from "./style.js";
 
 export type Cell = {
   readonly text: string;
-  /** Styles the padded text; alignment is computed from the plain `text`. */
   readonly paint?: (text: string) => string;
 };
 
@@ -12,7 +10,6 @@ export type Column = {
   readonly align: "left" | "right";
 };
 
-/** A cell with no styling. */
 export const plain = (text: string): Cell => ({ text });
 
 const padCell = (
@@ -21,10 +18,6 @@ const padCell = (
   align: Column["align"],
 ): string => (align === "right" ? text.padStart(width) : text.padEnd(width));
 
-/**
- * Renders a dimmed header row and one line per row, columns separated by two
- * spaces. The last column is never padded, so lines carry no trailing blanks.
- */
 export const renderTable = (
   columns: ReadonlyArray<Column>,
   rows: ReadonlyArray<ReadonlyArray<Cell>>,

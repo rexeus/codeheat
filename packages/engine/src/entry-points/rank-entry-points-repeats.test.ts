@@ -14,7 +14,6 @@ import { DEFAULT_THRESHOLDS } from "../testing/report-defaults.js";
 import { fitRecord } from "../testing/territory-record.js";
 import { rankEntryPoints } from "./rank-entry-points.js";
 
-/** An unstable interface at `path` that changed with `changedDependents` of its `fanIn` dependents. */
 const hubAt = (path: string, fanIn = 20, changedDependents = 10) => ({
   path,
   module: "lib",
@@ -41,7 +40,6 @@ describe("rankEntryPoints of repeats", () => {
       }),
     );
 
-    // the coupling of the two copies scores less than the copies, which name both
     expect(
       ranked.map(({ kind }) => kind).filter((kind) => kind !== "boundary"),
     ).toStrictEqual(["copies"]);
@@ -62,7 +60,6 @@ describe("rankEntryPoints of repeats", () => {
       }),
     );
 
-    // the higher coupling repeats the copies, so the lower one is listed
     expect(named("coupling", ranked)).toStrictEqual([["c/y.ts", "d/y.ts"]]);
   });
 
@@ -110,7 +107,6 @@ describe("rankEntryPoints of repeats of a merged entry", () => {
       }),
     );
 
-    // the entry of territory a is the boundary, and holds the hotspot as a finding
     expect(
       ranked.filter(({ territories: ids }) => ids[0] === "a"),
     ).toHaveLength(1);

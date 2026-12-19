@@ -15,10 +15,8 @@ import {
 import { makeTempRepository } from "../testing/temp-repository.js";
 import { analyze } from "./analyze.js";
 
-// Five quarters of 28 changes are 140 commits, each a git process: more than vitest's 5 s under load.
 const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
-/** Analyzes a repository whose last quarters, of 28 changes each, spread as `both` says (see `quartersSpreading`). */
 const erosionOf = (both: ReadonlyArray<number>) =>
   Effect.gen(function* () {
     yield* setNow;
@@ -35,7 +33,6 @@ layer(NodeServices.layer)("analyze erosion", (it) => {
       Effect.gen(function* () {
         const report = yield* erosionOf([0, 7, 14, 21, 28]);
 
-        // local share 1, .75, .5, .25, 0 in five quarters: the line falls by a quarter a window
         assert.deepStrictEqual(report.erosion?.verdict, "eroding");
         assert.deepStrictEqual(report.erosion?.locality, {
           from: 1,
@@ -52,7 +49,6 @@ layer(NodeServices.layer)("analyze erosion", (it) => {
           cohesion: [null, null, null, 1, 0.75, 0.5, 0.25, 0],
           recent: true,
         });
-        // b has enough changes in three quarters only, and never changes alone
         const b = report.modules.find(({ path }) => path === "packages/b");
         assert.strictEqual(b?.erosion?.windows, 3);
         assert.strictEqual(b?.erosion?.verdict, "holding");
@@ -91,7 +87,6 @@ layer(NodeServices.layer)("analyze erosion of a quiet repository", (it) => {
         yield* setNow;
         const repo = yield* makeTempRepository;
         yield* createTwoPackages(repo);
-        // changes reaching more modules for five quarters, then nothing for two
         yield* commitQuarters(repo, [
           ...quartersSpreading([0, 7, 14, 21, 28], 28),
           [],

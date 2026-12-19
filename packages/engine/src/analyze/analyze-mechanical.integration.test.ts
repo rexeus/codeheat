@@ -16,7 +16,6 @@ const code = (indent: string, extra = "") =>
     (_, index) => `${indent}const value${index} = ${index};\n`,
   ).join("") + extra;
 
-/** Three commits that only change the indentation of c.ts and d.ts, back and forth. */
 const commitReindents = (repo: TempRepository) =>
   Effect.gen(function* () {
     for (const [day, indent] of [

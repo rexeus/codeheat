@@ -14,32 +14,17 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
 const manifest = (main: string): string => `${JSON.stringify({ main })}\n`;
 
-/** `count` code lines that export nothing. */
 const filler = (count: number): string =>
   Array.from({ length: count }, (_, index) => `const v${index} = ${index};`)
     .join("\n")
     .concat("\n");
 
-/** An entry point of 120 lines exporting ten functions. */
 const tenFunctions = Array.from(
   { length: 10 },
   (_, index) =>
     `export function f${index}() {\n${filler(9)}return ${index};\n}\n`,
 ).join("");
 
-/**
- * One package per case. Lines are non-blank lines.
- *
- * - deep: 2 exports (`open`, `Options`) over engine.ts (40) and options.ts (1); engine.test.ts does not count
- * - shallow: 6 exports (a to d by name, e and f by `export *`) over impl.ts (4) and more.ts (2)
- * - cyclic: `own`, `fromA`, `fromB`, but not b's default, over a.ts (2) and b.ts (3)
- * - named-external: 1 export, forwarded by name from a package, over impl.ts (3)
- * - bare and configured: the same index.ts exporting ten functions, the second next to a two-line eslint.config.mjs; a configuration file is no implementation, so both have no depth
- * - conflict: `export *` from a.ts and b.ts, which both export a different `x`; ES exports neither `x`, so only onlyA and onlyB count, over a.ts (2) and b.ts (2)
- * - local-wins: the index exports its own `x` next to `export *` from a.ts, which exports `x` and `y`: 2 exports over a.ts (2)
- * - diamond: `x` reaches the index through `export *` from left.ts and right.ts, which take the same binding of base.ts, once by `export *` and once by name: 1 export over three files (1 each)
- * - configured-impl: 2 exports over impl.ts (5); its configuration files (2 and 3) do not count
- */
 const files: Readonly<Record<string, string>> = {
   "packages/deep/package.json": manifest("src/index.ts"),
   "packages/deep/src/index.ts":

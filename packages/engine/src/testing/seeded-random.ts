@@ -1,6 +1,3 @@
-// Tests only: a deterministic random generator, so that simulated cases are the same on every run.
-
-/** A random generator (mulberry32) that yields numbers in [0, 1) from `seed`. */
 export const randomFrom = (seed: number): (() => number) => {
   let state = seed >>> 0;
   return () => {

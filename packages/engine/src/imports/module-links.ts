@@ -1,48 +1,29 @@
-// Owns reading what each file imports from the universe, loading only the
-// files a question needs, and saying how far the answer can be trusted.
 import { Effect, FileSystem, Path } from "effect";
 
 import { adapterFor } from "../code/language-adapter.js";
 import type { LanguageAdapter } from "../code/language-adapter.js";
 import type { Resolver } from "./resolve.js";
 
-/** Files read at once; bounds open file handles. */
 const READ_CONCURRENCY = 16;
 
-/** The universe files one file refers to. */
 export type ModuleLinks = {
-  /** Files it imports or re-exports from. */
   readonly targets: ReadonlySet<string>;
-  /** The files among `targets` it re-exports from. */
   readonly reexports: ReadonlySet<string>;
-  /**
-   * Every module the file loads is accounted for: it resolves to a universe
-   * file, a built-in, a declared dependency, or an asset, and none is loaded by
-   * an expression. When false, the file may depend on code that `targets` lacks.
-   */
   readonly complete: boolean;
 };
 
 export type LinkSources = {
-  /** Absolute path of the work tree root. */
   readonly root: string;
   readonly adapters: ReadonlyArray<LanguageAdapter>;
   readonly resolve: Resolver;
 };
 
-/** A file that cannot forward anything: it refers to no file and nothing in it matters to an importer. */
 const INERT: ModuleLinks = {
   targets: new Set(),
   reexports: new Set(),
   complete: true,
 };
 
-/**
- * The links of `file`; undefined when no adapter reads it, or it is unreadable
- * or does not parse. A file that `isRoot` is read in full; any other file is
- * read only because another imports it, and is left unparsed (`INERT`) when
- * its adapter says it cannot re-export.
- */
 const readLinks = (
   { root, adapters, resolve }: LinkSources,
   file: string,
@@ -79,7 +60,6 @@ const readLinks = (
     };
   }).pipe(Effect.orElseSucceed(() => undefined));
 
-/** Records what `loaded` says of the `pending` files; returns the files whose links are worth reading next. */
 const absorb = (
   links: Map<string, ModuleLinks>,
   pending: ReadonlyArray<string>,
@@ -95,11 +75,6 @@ const absorb = (
     return [...(roots.has(file) ? found.targets : found.reexports)];
   });
 
-/**
- * Reads the links of `roots` and of every file whose own links decide what a
- * root reaches: the files it imports, and the files those re-export from,
- * transitively. Files without links (see `readLinks`) are absent from the result.
- */
 export const loadLinks = (
   sources: LinkSources,
   roots: ReadonlySet<string>,
@@ -127,11 +102,8 @@ export const loadLinks = (
     return links;
   });
 
-/** What `start` reaches by importing, and whether that is all it reaches. */
 export type Reach = {
-  /** Every file `start` imports, directly or through the re-exports of what it imports. */
   readonly files: ReadonlySet<string>;
-  /** Every file in `files` has links that are complete, so nothing it forwards is missing. */
   readonly known: boolean;
 };
 

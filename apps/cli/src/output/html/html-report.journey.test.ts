@@ -17,7 +17,6 @@ const embeddedReport = (html: string) =>
     JSON.parse(EMBEDDED_REPORT.exec(html)?.groups?.["json"] ?? "null"),
   );
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat analyze --html", () => {
   it.live(
     "writes the untruncated report into the treemap and keeps stdout for --json",
@@ -91,7 +90,6 @@ describe("codeheat analyze --html in the browser", () => {
         const repo = yield* makeCoupledProject;
         const bin = yield* makeTempDirectory;
         const log = join(bin, "opener.log");
-        // A launcher that keeps the browser in the foreground, as xdg-open's $BROWSER path does.
         writeFileSync(
           join(bin, "xdg-open"),
           `#!/bin/sh\necho "started $1" >> ${log}\nsleep 2\necho survived >> ${log}\n`,

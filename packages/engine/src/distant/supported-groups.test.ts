@@ -8,7 +8,6 @@ const commitsOf = (
 ): ReadonlyArray<ReadonlySet<string>> =>
   Array.from({ length: count }, () => new Set(paths));
 
-/** `count` module names `p0`, `p1`, … in sorted order. */
 const packages = (count: number): ReadonlyArray<string> =>
   Array.from(
     { length: count },

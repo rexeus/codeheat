@@ -12,7 +12,6 @@ const territory = (share: number): Shown => ({
   hidden: 0,
 });
 
-/** A bucket that holds a folder with the given share of the heat. */
 const bucket = (hidden: number): Shown => ({
   kind: "other",
   parent: "t1",
@@ -20,7 +19,6 @@ const bucket = (hidden: number): Shown => ({
   hidden,
 });
 
-/** `count` territories at 0.1 of the heat each, and a bucket holding a folder of `hidden` unless it is left out. */
 const detail = (count: number, hidden?: number): ReadonlyArray<Shown> => [
   ...Array.from({ length: count }, () => territory(0.1)),
   ...(hidden === undefined ? [] : [bucket(hidden)]),
@@ -89,7 +87,6 @@ const evidence: Evidence = {
     ["lib/small/x.ts", 100],
     ["lib/small/y.ts", 100],
   ]),
-  // 100 of test code placed in `lib/small`, 500 more placed in `lib` itself: each directory counts what is placed at or below it.
   placed: new Map([
     ["lib/small", 100],
     ["lib", 600],
@@ -133,7 +130,6 @@ describe("shownOf for a folder cut from a directory above its path", () => {
     const tested: Evidence = {
       ...evidence,
       heat: new Map([["big/server/src/app/x/f.ts", 10]]),
-      // 500 of test code placed in `big/server/src`, between `big` and `big/server/src/app`
       placed: new Map([
         ["big/server/src", 500],
         ["big/server", 500],

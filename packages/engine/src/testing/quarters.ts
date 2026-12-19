@@ -1,38 +1,29 @@
-// Tests only: repositories whose commits are spread over months, one change at a time.
 import { Effect } from "effect";
 
 import { lines } from "./logical-changes.js";
 import type { TempRepository } from "./temp-repository.js";
 
-/** One commit: the files it modifies, and its message (`change` without one). */
 export type Change = {
   readonly files: ReadonlyArray<string>;
   readonly message?: string;
 };
 
-/** A commit that modifies `files`. */
 export const touching = (...files: ReadonlyArray<string>): Change => ({
   files,
 });
 
-/** `count` commits that each modify `files`. */
 export const repeated = (
   count: number,
   ...files: ReadonlyArray<string>
 ): ReadonlyArray<Change> =>
   Array.from({ length: count }, () => touching(...files));
 
-/** Creates `files` at `date`, by default the start of 2024: more than 24 months before the 2026-06-01 the tests analyze at. */
 export const createFiles = (
   repo: TempRepository,
   files: Readonly<Record<string, string>>,
   date = "2024-01-01T12:00:00Z",
 ) => repo.commit(date, files);
 
-/**
- * Commits `changes` in `month` (`YYYY-MM`), one a day from the first, each
- * rewriting its files with content that no earlier commit had. At most 28.
- */
 export const commitInMonth = (
   repo: TempRepository,
   month: string,
@@ -51,10 +42,6 @@ export const commitInMonth = (
     }
   });
 
-/**
- * A month in the middle of each of the eight quarters before 2026-06-01, which
- * `analyze` cuts a 24-month window into (the last four for 12 months), oldest first.
- */
 const QUARTER_MONTHS = [
   "2024-07",
   "2024-10",
@@ -66,10 +53,6 @@ const QUARTER_MONTHS = [
   "2026-04",
 ] as const;
 
-/**
- * Commits `quarters`, the changes of one quarter each, in the last quarters
- * before 2026-06-01 (at most eight): the last entry is the latest quarter.
- */
 export const commitQuarters = (
   repo: TempRepository,
   quarters: ReadonlyArray<ReadonlyArray<Change>>,
@@ -86,7 +69,6 @@ export const commitQuarters = (
 export const FILE_A = "packages/a/a.ts";
 export const FILE_B = "packages/b/b.ts";
 
-/** Two packages, `a` and `b`, each with one file, created at `date` (see `createFiles`). */
 export const createTwoPackages = (repo: TempRepository, date?: string) =>
   createFiles(
     repo,
@@ -99,11 +81,6 @@ export const createTwoPackages = (repo: TempRepository, date?: string) =>
     date,
   );
 
-/**
- * Quarters of `perQuarter` changes each (at most 28, one a day) over
- * `createTwoPackages`' files, the ones of `both` touching both packages and
- * the rest only `a`.
- */
 export const quartersSpreading = (
   both: ReadonlyArray<number>,
   perQuarter = 10,

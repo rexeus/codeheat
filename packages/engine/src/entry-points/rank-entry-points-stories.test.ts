@@ -9,7 +9,6 @@ const reach = (territory: string) => ({
   share: 0.2,
 });
 
-/** `a` and `b` leak into each other; every other territory leaks into the next one (see `territories`). */
 const mirrored = () => {
   const base = territories();
   return {
@@ -45,7 +44,6 @@ describe("rankEntryPoints tells one story once", () => {
   it("lists two territories that leak into each other as one entry, scored as both", () => {
     const ranked = rankEntryPoints(input({ territories: mirrored() }));
 
-    // a: ⅙ × 0.9 = 0.15, b: ⅙ × 0.8 = 0.1333; c to f reach into the next one
     expect(
       ranked.map(({ kind, territories: ids, score }) => [kind, ids, score]),
     ).toStrictEqual([
@@ -67,7 +65,6 @@ describe("rankEntryPoints tells one story once", () => {
       input({ territories: mirrored(), cliques: [unit(0.8)] }),
     );
 
-    // the clique: ½ of the heat × 0.8 = 0.4, above the pair (0.2833) and c (0.1167)
     expect(summary(ranked).slice(0, 2)).toStrictEqual([
       ["clique", ["a", "b", "c"], ["a+b+c", "a+b", "a", "b", "c"]],
       ["boundary", ["d"], ["d"]],
@@ -79,7 +76,6 @@ describe("rankEntryPoints tells one story once", () => {
       input({ territories: mirrored(), cliques: [unit(0.3)] }),
     );
 
-    // the clique scores ½ × 0.3 = 0.15: below the pair (0.2833), so the pair takes it in; c stays
     expect(summary(ranked).slice(0, 3)).toStrictEqual([
       ["boundary", ["a", "b"], ["a+b", "a", "b", "a+b+c"]],
       ["boundary", ["c"], ["c"]],
@@ -94,7 +90,6 @@ describe("rankEntryPoints tells one story once", () => {
       }),
     );
 
-    // the clique scores ⅔ × 0.3 = 0.2, below the pair (0.2833), but has four members; it takes in c and d, which it outranks
     expect(summary(ranked).slice(0, 3)).toStrictEqual([
       ["boundary", ["a", "b"], ["a+b", "a", "b"]],
       ["clique", ["a", "b", "c", "d"], ["a+b+c+d", "c", "d"]],

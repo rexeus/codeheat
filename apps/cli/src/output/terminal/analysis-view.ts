@@ -1,4 +1,3 @@
-// Owns the human view of `analyze`: top hotspots, couplings, the weakest and shallowest modules, biggest changes, one hint.
 import type { FileStats, Module, Report } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -82,7 +81,6 @@ const moduleLines = (
     style,
   );
 
-/** The first modules of the report's ranking: enough commits to say something, not test-only. The report already lists them least cohesive first. */
 const rankedModules = (report: Report): ReadonlyArray<Module> =>
   report.modules
     .filter(
@@ -92,32 +90,6 @@ const rankedModules = (report: Report): ReadonlyArray<Module> =>
     )
     .slice(0, TOP_MODULES);
 
-/**
- * Renders the terminal view of an `analyze` report: the day of the repository's
- * newest commit for a window without counted changes, how far a change spreads
- * (change radius and propagation cost, each left out when the report has
- * none), how many territories the recommended detail has, where to start (the
- * ranked entry points, left out when there are none), the ten hottest files, how the design moved over time (the verdict,
- * the modules losing cohesion, hotspots by age, and the share of fixes; each
- * part is left out when the report has no data for it),
- * the five best ranked distant couplings and a line per clique of modules
- * that change together (each section is left out when there is none),
- * the five strongest couplings that are neither test pairs nor pairs of two
- * contract files, each with the co-change probability in both directions
- * (`shared / changes(side)`) and a contract file marked `(contract)`, the
- * five copy families with production code and the most changes touching every
- * copy (the section is left out when there is none), the five least cohesive
- * modules, the first five modules with a leaky interface,
- * the five shallowest ranked modules (fewest implementation lines per exported
- * name; the section is left out when none has a depth), the five most
- * unstable interfaces and the three imports that point from a stable module
- * to a volatile one (left out when there are none), and, when the report
- * compares two windows, the biggest changes. The report
- * must not be cut to `--limit`: test pairs could crowd out every other
- * coupling, and every coupled file must appear in `files` or `contracts`:
- * rendering throws otherwise.
- * The result has no trailing newline.
- */
 export const renderAnalysis = (report: Report, style: Style): string => {
   const hotspots =
     report.files.length === 0

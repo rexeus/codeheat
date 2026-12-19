@@ -1,15 +1,9 @@
 import type { Report } from "@codeheat/engine";
 
-/** The `id` of the JSON script element that carries the report. */
 export const REPORT_ELEMENT_ID = "report";
 
 const LESS_THAN_ESCAPE = "\\u003c";
 
-/**
- * The report as JSON that is safe inside a `<script>` element: every less-than
- * sign is escaped, so no file name can close the element or open a comment.
- * `JSON.parse` restores the original text.
- */
 export const serializeReport = (report: Report): string =>
   JSON.stringify(report).replaceAll("<", LESS_THAN_ESCAPE);
 
@@ -23,13 +17,6 @@ const isReport = (value: unknown): value is Report =>
   "couplings" in value &&
   Array.isArray(value.couplings);
 
-/**
- * What a report written before the design-fit fields existed lacks: the page
- * renders these as "no data" instead of failing on a missing field. A report
- * from before the verdict judged nothing: its default reason,
- * `no-territories`, which the engine gives only without territories, tells
- * the page to say so when the report has territories (see `describeVerdict`).
- */
 const DESIGN_FIT_DEFAULTS = {
   verdict: {
     level: "unknown",
@@ -49,17 +36,10 @@ const DESIGN_FIT_DEFAULTS = {
   erosion: null,
 } satisfies Partial<Report>;
 
-/** The limits a report from before the territory matrix lacks. */
 const OLDER_THRESHOLDS = { maxCoupledTerritories: 24 } satisfies Partial<
   Report["thresholds"]
 >;
 
-/**
- * Reads a report written by `serializeReport`. The page embeds a report the
- * engine already decoded, so this only rejects a document of the wrong kind or
- * schema version instead of rendering garbage. A report from an older codeheat
- * gets empty design-fit fields and the limits it lacks.
- */
 export const parseReport = (json: string): Report => {
   const value: unknown = JSON.parse(json);
   if (!isReport(value)) {

@@ -7,7 +7,6 @@ import { HEAT_STEP_COUNT } from "../color/heat-scale.js";
 import { h } from "./dom.js";
 import { formatCount, formatDay } from "./format.js";
 
-/** A caveat on the previous window: no real change means there is nothing to compare, cut off means less history. */
 const comparisonCaveat = ({
   previousCommits,
   previousRealCommits,
@@ -32,17 +31,11 @@ const summaryParts = ({ repository, window, files }: Report): string[] => [
     : [repository.head.slice(0, SHORT_SHA_LENGTH)]),
 ];
 
-/** The window a `--compare` report measures its trends against; empty without one. */
 const comparisonNote = ({ comparison }: Report): string =>
   comparison === null
     ? ""
     : `Compared with ${formatDay(comparison.previousSince)} → ${formatDay(comparison.previousUntil)}${comparisonCaveat(comparison)}.`;
 
-/**
- * Fills the repository name and the window, commit, file, and commit id
- * summary of the bar, and the line under the question that names the window
- * a `--compare` report compares with (hidden without one).
- */
 export const renderHeader = (
   report: Report,
   {
@@ -82,7 +75,6 @@ const heatRamp = (): HTMLElement =>
     h("span", "muted", "top 2%"),
   );
 
-/** No-data swatch first and apart from the ramp: it is a state, not the low end. */
 const cohesionRamp = (): HTMLElement =>
   ramp(
     swatchOf("cohesion", 0),
@@ -95,7 +87,6 @@ const cohesionRamp = (): HTMLElement =>
     h("span", "muted", "100%"),
   );
 
-/** Diverging: cooler to warmer around the unchanged step; no data first and apart, as in cohesion. */
 const changeRamp = (): HTMLElement =>
   ramp(
     swatchOf("change", 0),
@@ -108,7 +99,6 @@ const changeRamp = (): HTMLElement =>
     h("span", "muted", "warmer"),
   );
 
-/** A legend entry; `mode` limits it to one color mode, the stylesheet hides it otherwise. */
 const item = (
   mode: ColorMode | null,
   ...children: readonly Node[]
@@ -120,14 +110,9 @@ const item = (
   return element;
 };
 
-/** A sample of a partner outline, so the line styles of the treemap are explained. */
 const outlineSample = (className: string, label: string): HTMLElement =>
   h("span", "outline-key", h("span", `outline-sample ${className}`, ""), label);
 
-/**
- * Explains the encodings: tile area, tile color (per color mode) and the
- * partner outlines drawn once a file is selected.
- */
 export const renderLegend = (legend: HTMLElement): void => {
   legend.replaceChildren(
     item(null, h("span", "muted", "Area"), h("strong", "", "lines of code")),

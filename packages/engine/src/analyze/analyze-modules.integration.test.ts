@@ -16,14 +16,6 @@ const day = (number: number): string =>
 
 const manifest = (name: string): string => `{ "name": "${name}" }\n`;
 
-/**
- * Three packages and one that stays quiet in the window. Counted commits
- * (a = packages/a, and so on):
- *
- * 1: a, a2        2: a, a2       3: a, b        4: a, a2, b
- * 5: a, c         6: b           7: c (and c's manifest)
- * 8: a, b, c      9: 51 bulk files of a, and b (52 files: not counted)
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {
@@ -63,7 +55,6 @@ const buildHistory = (repo: TempRepository) =>
     });
   });
 
-/** What no module of this scenario has: a public interface, leakage, depth, a trend, or erosion. */
 const unmeasured = {
   kind: "package",
   testOnly: false,
@@ -77,7 +68,6 @@ const unmeasured = {
   fixDensity: null,
 } as const;
 
-// a is the only module with the 5 commits that rank it, so it leads; then b, c (least cohesive first); d has no commits
 const expectedModules: Report["modules"] = [
   {
     path: "packages/a",
@@ -169,7 +159,6 @@ layer(NodeServices.layer)("analyze module membership", (it) => {
         ],
         ["packages/a", "packages/a", "packages/d"],
       );
-      // a.ts + a2.ts: 3 shared of mean(6, 3) revisions; a.ts + b.ts: 3 shared of mean(6, 5)
       assert.deepStrictEqual(
         report.couplings.map(({ a, b, sharedCommits, crossesModule }) => [
           a,
@@ -231,14 +220,6 @@ layer(NodeServices.layer)("analyze module fallback", (it) => {
 
 const app = "packages/app";
 
-/**
- * One package of 21 files (16 of them never change in the window) and a
- * script, so the package holds more than 70 % of at least 20 files. Counted
- * commits:
- *
- * 1: index.ts, billing/invoice.ts      2: invoice.ts, billing/tax.ts
- * 3: auth/session.ts                   4: scripts/release.ts, auth/login.ts
- */
 const buildSinglePackageHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {
@@ -326,8 +307,6 @@ const expectedSplitModules: ReadonlyArray<{
 layer(NodeServices.layer)(
   "analyze a package that holds most of the files",
   (it) => {
-    // `main` names the interface of a package, which is no module any more:
-    // the module of the entry file owns it as a conventional `index.ts`.
     it.effect("measures the modules inside the only package", () =>
       Effect.gen(function* () {
         yield* setNow;

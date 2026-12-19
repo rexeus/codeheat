@@ -15,7 +15,6 @@ const files = (revisions: ReadonlyArray<number>) =>
 
 describe("hotFiles", () => {
   it("takes the best tenth of the files, rounded up", () => {
-    // 11 files: ceil(1.1) = 2 are hot
     expect(hotFiles(files([9, 7, 5, 4, 3, 3, 2, 2, 1, 1, 1]))).toStrictEqual(
       new Set(["f0.ts", "f1.ts"]),
     );

@@ -1,10 +1,7 @@
-// Owns the small vocabulary for reading an ESTree AST that arrives as untrusted
-// data: guards for node shapes and a walk that cannot overflow the call stack.
 import { Predicate } from "effect";
 
 export type Node = { readonly [key: PropertyKey]: unknown };
 
-/** The text of a string literal or of a template literal without holes. */
 export const plainString = (node: unknown): string | undefined => {
   if (!Predicate.isObject(node)) {
     return undefined;
@@ -40,7 +37,6 @@ export const isMember = (
   isNamed(node["object"], "Identifier", object) &&
   isNamed(node["property"], "Identifier", property);
 
-/** The module of `require("x")`, undefined for any other node or a `require` of something else than a plain string. */
 export const requiredModule = (node: unknown): string | undefined => {
   if (
     !Predicate.isObject(node) ||
@@ -53,13 +49,11 @@ export const requiredModule = (node: unknown): string | undefined => {
   return Array.isArray(args) ? plainString(args[0]) : undefined;
 };
 
-/** `import.meta`, which the AST shows as a meta property. */
 export const isImportMeta = (node: unknown): boolean =>
   Predicate.isObject(node) &&
   node["type"] === "MetaProperty" &&
   isNamed(node["meta"], "Identifier", "import");
 
-/** `new URL("./worker.ts", import.meta.url)`, which bundlers turn into a reference to that file. */
 export const isUrlOfImportMeta = (node: Node): boolean => {
   const args = node["arguments"];
   return (
@@ -72,11 +66,6 @@ export const isUrlOfImportMeta = (node: Node): boolean => {
   );
 };
 
-/**
- * Calls `visit` for every node below and including `root`, descending into a
- * node's children only where `descend` says so. An explicit stack keeps deep
- * trees and arrays of any width off the call stack.
- */
 export const walk = (
   root: unknown,
   visit: (node: Node) => void,

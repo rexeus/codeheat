@@ -1,4 +1,3 @@
-// Owns grouping similar, coupled files into families and counting how often each family changed together.
 import { Order } from "effect";
 
 import { countedChanges } from "../coupling/coupling.js";
@@ -7,10 +6,8 @@ import { isTestPath } from "../modules/test-path.js";
 import type { CopyFamily } from "../report/copy-family.js";
 import { roundReported } from "../report/precision.js";
 
-/** Two coupled files whose content is alike enough to be copies. */
 export type Link = { readonly a: string; readonly b: string };
 
-/** The sorted members of each connected component of the graph that `links` draw over files. */
 const componentsOf = (
   links: ReadonlyArray<Link>,
 ): ReadonlyArray<ReadonlyArray<string>> => {
@@ -39,7 +36,6 @@ const componentsOf = (
   );
 };
 
-/** The weakest and the strongest similarity over every pair of `files`, not only the linked ones: a change to the family reaches all of them. */
 const similarityRange = (
   files: ReadonlyArray<string>,
   similarityOf: (a: string, b: string) => number,
@@ -56,7 +52,6 @@ const similarityRange = (
   return { min: roundReported(min), max: roundReported(max) };
 };
 
-/** How many members of each family a change touched, for the families it touched at all. */
 const membersTouched = (
   files: Uint32Array,
   familyOfId: ReadonlyArray<number | undefined>,
@@ -71,7 +66,6 @@ const membersTouched = (
   return touched;
 };
 
-/** How many counted changes touched at least two members, and how many touched all of them, per family. */
 const countChanges = (
   families: ReadonlyArray<ReadonlyArray<string>>,
   history: History,
@@ -102,17 +96,6 @@ const byImportance = (a: CopyFamily, b: CopyFamily): number =>
   b.files.length - a.files.length ||
   Order.String(a.files[0] ?? "", b.files[0] ?? "");
 
-/**
- * The copy families among `links`: the connected components of the files
- * they join, families with production code before those of test code only,
- * then most fixes applied to all members, most shared changes, most members,
- * and path. A family's `similarity` range covers all
- * pairs of its members, so its minimum can lie below the threshold that
- * linked them (A is like B, B like C, A not like C). `history` is the window
- * whose counted changes (see `countedChanges`) tell how often the members
- * changed together. A family is `testOnly` when every member is test code (see
- * `isTestPath`, which a contract file never is).
- */
 export const familiesOf = (
   links: ReadonlyArray<Link>,
   history: History,

@@ -8,7 +8,6 @@ import { changeHistory } from "../testing/change-history.js";
 import { territoryRecord } from "../testing/territory-record.js";
 import { territoryPairs } from "./territory-pairs.js";
 
-/** A territory with `heat` as its share, in a folder named like it. */
 const area = (
   id: string,
   heat: number,
@@ -135,7 +134,6 @@ describe("territoryPairs of many territories", () => {
       { length: 27 },
       (_, index) => `t${String(index).padStart(2, "0")}`,
     );
-    // t00 is the hottest; t24, t25, and t26 tie for the coolest
     const areas = ids.map((id, index) =>
       area(id, index >= 24 ? 0.001 : 0.05 - index * 0.001),
     );

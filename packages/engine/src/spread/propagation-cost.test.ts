@@ -25,19 +25,16 @@ const coupling = (a: string, b: string): Coupling => ({
   imports: null,
 });
 
-/** A coupling between every two of `paths`. */
 const cliqueOf = (...paths: ReadonlyArray<string>): ReadonlyArray<Coupling> =>
   paths.flatMap((a, index) =>
     paths.slice(index + 1).map((b) => coupling(a, b)),
   );
 
-/** A coupling between each file and the next one. */
 const chainOf = (...paths: ReadonlyArray<string>): ReadonlyArray<Coupling> =>
   paths.slice(1).map((b, index) => coupling(paths[index] ?? "", b));
 
 describe("propagationCost shapes", () => {
   it("follows a chain only as far as the depth limit", () => {
-    // a..f in a line, depth 3 reaches 3 4 5 5 4 3 of the other 5 files: 24 / 5 / 6
     const chain = chainOf("a", "b", "c", "d", "e", "f");
     const all = files("a", "b", "c", "d", "e", "f");
 
@@ -65,7 +62,6 @@ describe("propagationCost shapes", () => {
   });
 
   it("does not let two separate islands reach each other", () => {
-    // each of six files reaches the two others of its island out of five
     const all = files("a", "b", "c", "d", "e", "f");
     const islands = [...cliqueOf("a", "b", "c"), ...cliqueOf("d", "e", "f")];
 

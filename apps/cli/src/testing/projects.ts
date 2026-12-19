@@ -1,4 +1,3 @@
-// Repository shapes and host conditions shared by the CLI journeys.
 import { Effect } from "effect";
 
 import { makeGitRepository } from "./git-repository.js";
@@ -6,7 +5,6 @@ import { makeGitRepository } from "./git-repository.js";
 const source = (depth: number, marker: number): string =>
   `${Array.from({ length: depth }, (_, level) => `${"  ".repeat(level)}if (x) {`).join("\n")}\nrun(${marker});\n`;
 
-/** Three files in `src/`: `a.ts` and `b.ts` always change together, `c.ts` once. */
 export const makeCoupledProject = Effect.map(makeGitRepository, (repo) => {
   repo.commit(30, {
     "src/a.ts": source(3, 0),
@@ -22,11 +20,6 @@ export const makeCoupledProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/**
- * `ui.ts` imports `api.ts`; `config.ts` imports nothing and nothing imports it.
- * All three always change together, so each pair is coupled. Unlike the other
- * projects, the files are valid code, because the import graph parses them.
- */
 export const makeImportProject = Effect.map(makeGitRepository, (repo) => {
   for (const day of [30, 20, 10, 5]) {
     repo.commit(day, {
@@ -38,10 +31,6 @@ export const makeImportProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/**
- * `api/orders.tsp` is a contract that changes together with `src/orders.ts` in
- * four commits; `tsp-output/openapi.yaml` is what the contract generates.
- */
 export const makeContractProject = Effect.map(makeGitRepository, (repo) => {
   for (const day of [30, 20, 10, 5]) {
     repo.commit(day, {
@@ -53,11 +42,6 @@ export const makeContractProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/**
- * Two packages that change together in five commits, so both are ranked.
- * `lib` exports `run` and `stop` through `src/index.ts`, with four lines of
- * implementation behind them; `app` has no entry point.
- */
 export const makeDepthProject = Effect.map(makeGitRepository, (repo) => {
   for (const day of [30, 20, 10, 5, 3]) {
     repo.commit(day, {
@@ -72,11 +56,6 @@ export const makeDepthProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/**
- * Three packages whose files change together in five commits and import
- * nothing from each other: every pair of files is a hidden, distant coupling,
- * and the packages form a clique.
- */
 export const makeCliqueProject = Effect.map(makeGitRepository, (repo) => {
   for (const day of [30, 20, 10, 5, 3]) {
     repo.commit(day, {
@@ -94,10 +73,6 @@ export const makeCliqueProject = Effect.map(makeGitRepository, (repo) => {
 const importsApi = (name: string, day: number): string =>
   `import { api } from "./api.js";\nexport const ${name} = api + ${day};\n`;
 
-/**
- * `src/api.ts` is imported by five files. It changes in every commit, `u1.ts`
- * and `u2.ts` with it, while `u3.ts` to `u5.ts` change only in the first.
- */
 export const makeInterfaceProject = Effect.map(makeGitRepository, (repo) => {
   const names = ["u1", "u2", "u3", "u4", "u5"];
   repo.commit(30, {
@@ -116,10 +91,6 @@ export const makeInterfaceProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/**
- * `a.ts` and its test change together most often, so they are the strongest
- * coupling; `b.ts` and `c.ts` change together just as often, as a weaker pair.
- */
 export const makeTestPairProject = Effect.map(makeGitRepository, (repo) => {
   for (const day of [30, 20, 10, 5]) {
     repo.commit(day, {
@@ -132,7 +103,6 @@ export const makeTestPairProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/** Eight statements of four words; `owner` is the one word in which two copies differ (23 of their 33 runs of five words are shared). */
 const handler = (owner: string, day: number): string =>
   `${Array.from(
     { length: 8 },
@@ -140,7 +110,6 @@ const handler = (owner: string, day: number): string =>
       `export const ${index === 3 ? owner : `step${index}`} = value${index};`,
   ).join("\n")}\n// ${day}\n`;
 
-/** Three copies of one handler in different directories, changed together in four commits. */
 export const makeCopyProject = Effect.map(makeGitRepository, (repo) => {
   for (const day of [30, 20, 10, 5]) {
     repo.commit(day, {
@@ -152,11 +121,6 @@ export const makeCopyProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/**
- * `billing` and `web` hold three files each. Six commits change `billing/a.ts`
- * alone; six change `billing/b.ts` together with `web/a.ts`, so half of the
- * changes that touch `billing` reach into `web`, and every one of `web`'s.
- */
 export const makeLeakyProject = Effect.map(makeGitRepository, (repo) => {
   const folders = ["billing", "web"];
   repo.commit(
@@ -182,7 +146,6 @@ export const makeLeakyProject = Effect.map(makeGitRepository, (repo) => {
   return repo;
 });
 
-/** Sets PATH for the scope and restores it afterwards; spawned programs resolve against it. */
 export const withPath = (value: string) =>
   Effect.acquireRelease(
     Effect.sync(() => {
@@ -196,5 +159,4 @@ export const withPath = (value: string) =>
       }),
   );
 
-/** Empties PATH for the scope, so spawning git fails as on a machine without it. */
 export const withoutGitOnPath = withPath("");

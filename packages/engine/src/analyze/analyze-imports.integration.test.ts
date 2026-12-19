@@ -20,7 +20,6 @@ const day = (number: number): string =>
 const manifest = (json: Record<string, unknown>): string =>
   `${JSON.stringify(json)}\n`;
 
-/** Every file as `version` writes it: the same imports, a different last line. */
 const sources = (version: number): Record<string, string> => ({
   "src/alpha.ts": `import { beta } from "./beta.js";\nexport const alpha = beta;\n// ${version}\n`,
   "src/beta.ts": `export const beta = 1;\n// ${version}\n`,
@@ -37,7 +36,6 @@ const sources = (version: number): Record<string, string> => ({
   "packages/app/src/main.ts": `import { money } from "@acme/core";\nexport const main = money;\n// ${version}\n`,
 });
 
-/** The first commit is old; then three commits in the window rewrite every file, so every pair shares 3 commits. */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {
@@ -54,7 +52,6 @@ const buildHistory = (repo: TempRepository) =>
     }
   });
 
-/** Analyzes the fixture history, reading imports unless `adapters` say otherwise. */
 const analyzeFixture = (
   adapters = [typescriptAdapter(parseSync)],
   overrides: Partial<AnalyzeOptions> = {},
@@ -70,7 +67,6 @@ const analyzeFixture = (
     });
   });
 
-/** The `imports` of each pair, in the order given. */
 const relationsOf = (
   report: Report,
   pairs: ReadonlyArray<readonly [string, string]>,
@@ -91,7 +87,6 @@ layer(NodeServices.layer)("analyze hidden coupling", (it) => {
       Effect.gen(function* () {
         const report = yield* analyzeFixture();
 
-        // 13 files that all change in the same 3 commits: 78 pairs of degree 1
         assert.strictEqual(report.couplings.length, 78);
         assert.deepStrictEqual(
           relationsOf(report, [
@@ -133,7 +128,6 @@ layer(NodeServices.layer)("analyze imports of workspace packages", (it) => {
         const report = yield* analyzeFixture();
 
         const main = "packages/app/src/main.ts";
-        // main.ts imports "@acme/core": exports["."] is index.ts; main (ledger.ts) and exports["./extra"] are not it
         assert.deepStrictEqual(
           relationsOf(report, [
             [main, "packages/core/src/extra.ts"],
@@ -191,7 +185,6 @@ layer(NodeServices.layer)("analyze hidden coupling reasons", (it) => {
       Effect.gen(function* () {
         const report = yield* analyzeFixture();
 
-        // the partners of gamma.ts tie at 100%; the first by path is main.ts, which does not import it
         const gamma = report.files.find(({ path }) => path === "src/gamma.ts");
         assert.isTrue(gamma?.reasons.includes(HIDDEN_REASON));
       }),

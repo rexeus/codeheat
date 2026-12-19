@@ -6,15 +6,11 @@ import { drawOutlines } from "./outlines.js";
 import { NO_DATA_PATTERN, drawGroup, drawLeaf } from "./tiles.js";
 import type { TileColors } from "./tiles.js";
 
-/** What the treemap reports back to the page. */
 export type TreemapHandlers = {
-  /** The pointer is over `leaf`, or over no tile when `null`. */
   readonly hover: (leaf: PlacedLeaf | null, event: PointerEvent) => void;
-  /** A file tile was clicked; `null` means the background was clicked. */
   readonly select: (path: string | null) => void;
 };
 
-/** The SVG treemap: `draw` places tiles, `paint` restyles them without moving anything. */
 export type TreemapView = {
   readonly draw: (layout: TreemapLayout, size: Size) => void;
   readonly paint: (
@@ -23,7 +19,6 @@ export type TreemapView = {
   ) => void;
 };
 
-/** The diagonal hatch of tiles that have no change to show. */
 const noDataPattern = (create: SvgFactory): SVGElement => {
   const pattern = create("pattern", {
     id: NO_DATA_PATTERN,

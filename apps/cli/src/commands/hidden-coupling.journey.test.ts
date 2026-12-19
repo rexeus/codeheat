@@ -6,7 +6,6 @@ import { ParserUnavailable } from "../languages/language-adapters.js";
 import { journey } from "../testing/journey-harness.js";
 import { makeImportProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat finds hidden coupling", () => {
   it.live("marks which coupled files import each other in analyze --json", () =>
     Effect.gen(function* () {

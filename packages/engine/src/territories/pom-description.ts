@@ -1,6 +1,3 @@
-// Owns reading the project's own `<description>` out of a `pom.xml`. The text
-// is untrusted: it is scanned once, tag by tag, and nothing is evaluated.
-
 const ENTITY = /&(#x[\da-f]+|#\d+|lt|gt|amp|quot|apos);/giu;
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   lt: "<",
@@ -11,7 +8,6 @@ const NAMED_ENTITIES: Readonly<Record<string, string>> = {
 };
 const LAST_CODE_POINT = 0x10_ff_ff;
 
-/** The character a numeric reference (`#65`, `#x41`) names; undefined when it names none. */
 const referencedCharacter = (reference: string): string | undefined => {
   const code = Math.trunc(
     Number(
@@ -25,7 +21,6 @@ const referencedCharacter = (reference: string): string | undefined => {
     : undefined;
 };
 
-/** The five named XML entities and numeric character references; anything else stays as written. */
 const decodeEntities = (text: string): string =>
   text.replaceAll(ENTITY, (whole, name: string) => {
     const lower = name.toLowerCase();
@@ -36,7 +31,6 @@ const decodeEntities = (text: string): string =>
     );
   });
 
-/** A tag found in XML: its name, whether it closes or is empty, and where it ends. */
 type Tag = {
   readonly name: string;
   readonly closing: boolean;
@@ -44,7 +38,6 @@ type Tag = {
   readonly end: number;
 };
 
-/** What starts with `<` and runs to a terminator that is no tag: a comment, a CDATA section, an instruction, a declaration. */
 const NON_TAGS = [
   ["<!--", "-->"],
   ["<![CDATA[", "]]>"],
@@ -52,7 +45,6 @@ const NON_TAGS = [
   ["<!", ">"],
 ] as const;
 
-/** The tag that starts at or after `start`, or where to resume after a comment, CDATA section, or declaration; undefined at the end of the text. */
 const nextTag = (
   text: string,
   start: number,
@@ -78,7 +70,6 @@ const nextTag = (
   };
 };
 
-/** How a tag changes the depth of nesting. */
 const depthChange = ({ closing, empty }: Tag): number => {
   if (empty) {
     return 0;
@@ -86,7 +77,6 @@ const depthChange = ({ closing, empty }: Tag): number => {
   return closing ? -1 : 1;
 };
 
-/** The text of the element that starts at `at`, up to its closing tag, with character data unwrapped and entities decoded. */
 const bodyFrom = (text: string, at: number): string | undefined => {
   const close = text.indexOf("</description>", at);
   return close < 0
@@ -96,11 +86,6 @@ const bodyFrom = (text: string, at: number): string | undefined => {
       );
 };
 
-/**
- * The project's own `<description>`: the one that is a direct child of the
- * root element, so not the one of the parent or of a plugin and not one inside
- * a comment; character data and entities decoded.
- */
 export const pomDescription = (text: string): string | undefined => {
   let depth = 0;
   let at = 0;

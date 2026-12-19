@@ -1,27 +1,18 @@
-// Owns what the counted changes and the files' heat say about the files that
-// shape the territory tree.
 import type { TestAttachment } from "./attach-tests.js";
 import { ancestorDirectories } from "./folders.js";
 import type { TerritoryFile } from "./node-measures.js";
 import type { Evidence } from "./part.js";
 
-/** A territory's changes say nothing below this many, however low the threshold of ranked modules. */
 const MIN_CHANGES = 8;
-/** The size bound of a territory: a quarter of the files, within these limits. */
 const MIN_SIZE_BOUND = 50;
 const MAX_SIZE_BOUND = 150;
 
-/** What the evidence is made from. */
 export type EvidenceInput = {
-  /** The code files of the universe. */
   readonly files: ReadonlyArray<TerritoryFile>;
-  /** The counted changes, each as the paths of the files it touched (contract files included). */
   readonly changes: ReadonlyArray<ReadonlyArray<string>>;
-  /** `Thresholds.minModuleCommits`. */
   readonly minChanges: number;
 };
 
-/** The file that shapes the tree for `path`: itself, or the code it is paired with; undefined for other test code. */
 const unitOf = (
   path: string,
   units: ReadonlySet<string>,
@@ -32,11 +23,6 @@ const unitOf = (
 const heatOfFile = (file: TerritoryFile): number =>
   file.changes * (file.loc + file.complexity.total);
 
-/**
- * The heat of the test code placed at or below each directory (see
- * `attachTests`): the heat of a test counts for its home and every directory
- * above it, so a lookup answers for a folder at once.
- */
 const placedHeat = (
   files: ReadonlyArray<TerritoryFile>,
   attachment: TestAttachment,
@@ -53,7 +39,6 @@ const placedHeat = (
   return placed;
 };
 
-/** The heat of every unit: its own and that of the tests paired with it. */
 const heatByUnit = (
   files: ReadonlyArray<TerritoryFile>,
   units: ReadonlySet<string>,
@@ -69,11 +54,6 @@ const heatByUnit = (
   return heat;
 };
 
-/**
- * The counted changes as the files that shape the tree: a test follows the
- * code it is paired with, other tests and contract files are left out; and the
- * heat those files carry.
- */
 export const evidenceOf = (
   { files, changes, minChanges }: EvidenceInput,
   attachment: TestAttachment,

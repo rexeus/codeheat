@@ -12,25 +12,20 @@ import type { PlacedGroup, PlacedLeaf } from "../layout/treemap.js";
 import type { SvgFactory } from "./dom.js";
 import { formatPercent, formatScore, formatScoreChange } from "./format.js";
 
-/** Id of the SVG pattern that hatches tiles without a change to show. */
 export const NO_DATA_PATTERN = "no-change-data";
 
 const LABEL_INDENT = 4;
 const MIN_LABEL_HEIGHT = 18;
 const MIN_SCORE_LINE_HEIGHT = 42;
 
-/** How a tile gets its color in each color mode. */
 export type TileColors = {
   readonly heat: HeatScale;
-  /** The cohesion a leaf is colored by in cohesion mode; `null` means no data. */
   readonly cohesion: (node: LeafNode) => number | null;
 };
 
-/** The score a leaf is colored by; an aggregate shows its hottest file. */
 const leafScore = ({ node }: PlacedLeaf): number =>
   node.kind === "file" ? node.file.score : node.score;
 
-/** The score change a leaf is colored by in change mode; see `comparableChange`. */
 const leafScoreDelta = ({ node }: PlacedLeaf): number | null => {
   if (node.kind === "file") {
     return comparableChange(node.file.trend);
@@ -38,13 +33,11 @@ const leafScoreDelta = ({ node }: PlacedLeaf): number | null => {
   return node.change === null ? null : dominantChange(node.change);
 };
 
-/** What the change line of a leaf says when it has no change to show. */
 const unchangedText = ({ node }: PlacedLeaf): string =>
   node.kind === "file" && node.file.trend?.newlyActive === true
     ? "new"
     : "no data";
 
-/** A group's background and, when it reserved a header strip and the name fits, its label. */
 export const drawGroup = (
   create: SvgFactory,
   { name, depth, rect, labelled }: PlacedGroup,
@@ -72,7 +65,6 @@ export const drawGroup = (
   return [box, text];
 };
 
-/** The score line of a tile in each color mode; the stylesheet shows the one of the active mode. */
 const scoreLines = (
   create: SvgFactory,
   leaf: PlacedLeaf,
@@ -98,12 +90,6 @@ const scoreLines = (
   ];
 };
 
-/**
- * One tile: a rectangle with the file name and, when there is room, a score
- * line. It carries a step for each color mode (`data-step` for heat,
- * `data-cohesion` for cohesion, `data-change` for change) and every score
- * line; the stylesheet shows the one of the active mode. `index` lets event handlers find the leaf again.
- */
 export const drawLeaf = (
   create: SvgFactory,
   leaf: PlacedLeaf,
@@ -122,7 +108,6 @@ export const drawLeaf = (
   });
   tile.append(create("rect", { x: x0, y: y0, width, height }));
   if (changeStep(leafScoreDelta(leaf)) === 0) {
-    // Only change mode shows it: "new or no data" must not pass for "unchanged".
     tile.append(
       create("rect", {
         class: "hatch",

@@ -1,5 +1,3 @@
-// Owns which files form each module's public interface: what its package.json
-// names and the conventional entry files, or the files the user points at.
 import { Effect, Order, Path } from "effect";
 import type { FileSystem } from "effect";
 
@@ -8,13 +6,10 @@ import type { ModuleRef } from "./detect.js";
 import { packageOf } from "./package-directories.js";
 import { readManifestTargets } from "./package-manifest.js";
 
-/** `index` of the JavaScript family (not `index.test.ts`, not `index.html`), Rust and Python module roots. */
 const CONVENTIONAL_ENTRY =
   /^(index\.[cm]?[jt]sx?|mod\.rs|lib\.rs|__init__\.py)$/u;
-/** What a package.json can name as interface: JavaScript and TypeScript sources (declaration files included), not configuration. */
 const CODE_FILE = /\.[cm]?[jt]sx?$/u;
 const CONFIG_FILE = /\.config\.[cm]?[jt]s$/u;
-/** Where a manifest points at build output rather than at the source that produces it. */
 const BUILD_DIRECTORIES = ["dist/", "build/"];
 
 type ModuleFiles = {
@@ -30,10 +25,8 @@ const directoryOf = (file: string): string =>
 
 const nameOf = (file: string): string => file.slice(file.lastIndexOf("/") + 1);
 
-/** The path without its extension, `.d.ts` included, so `dist/a.d.ts` and `src/a.ts` share a stem. */
 const stemOf = (file: string): string => file.replace(/(\.d)?\.[^./]+$/u, "");
 
-/** A tool's configuration (`eslint.config.mjs`): code, but neither interface nor implementation of a module. */
 export const isConfigFile = (file: string): boolean => CONFIG_FILE.test(file);
 
 const isManifestCode = (file: string): boolean =>
@@ -46,7 +39,6 @@ const isConventionalEntry = (module: string, file: string): boolean =>
 const escapeRegExp = (text: string): string =>
   text.replaceAll(/[.+?^${}()|[\]\\]/gu, String.raw`\$&`);
 
-/** The files among `candidates` that equal `pattern`, or match it when it holds a `*`, which, as in `exports`, stands for any characters, `/` included. */
 const matching = (
   pattern: string,
   candidates: ReadonlyArray<string>,
@@ -61,12 +53,6 @@ const matching = (
   return candidates.filter((candidate) => wildcard.test(candidate));
 };
 
-/**
- * The module files a manifest target stands for: the files it names or, with a
- * `*`, matches; else the files with its stem (a target without extension); else,
- * for a target in `dist/` or `build/`, the sources with the same stem under the
- * module's `src/` (else its root). `files` are the candidates it may name.
- */
 const resolveTarget = (
   module: string,
   target: string,
@@ -93,7 +79,6 @@ const resolveTarget = (
   return stemmed.find((matches) => matches.length > 0) ?? [];
 };
 
-/** `targets` are relative to `manifestDirectory`, the package the manifest belongs to; conventional files are looked for at the `module` root. */
 const detectEntryPoints = (
   module: string,
   files: ReadonlyArray<string>,
@@ -113,7 +98,6 @@ const detectEntryPoints = (
   ].toSorted(Order.String);
 };
 
-/** The universe files of each module, with the kind of the module. */
 const groupByModule = (
   modules: ReadonlyMap<string, ModuleRef>,
 ): ReadonlyMap<string, ModuleFiles> => {
@@ -129,12 +113,6 @@ const groupByModule = (
   return grouped;
 };
 
-/**
- * The files that importing the package of `module` by its bare name reaches:
- * what `rootTargets` (see `ManifestFacts`) resolve to among `files`, else the
- * conventional `index` files; empty when neither exists. Unlike
- * `findEntryPoints`, it knows nothing of `--entry`.
- */
 export const packageMainEntries = (
   module: string,
   rootTargets: ReadonlyArray<string>,
@@ -151,12 +129,6 @@ export const packageMainEntries = (
   return [...new Set(found)].toSorted(Order.String);
 };
 
-/**
- * The directory whose `package.json` names the interface of a module: the
- * package module itself, or, for a directory module cut out of a package that
- * was split, the package all its files lie in (the files of the package that
- * the manifest names fall to the piece that holds them).
- */
 const manifestDirectory = (
   module: string,
   kind: ModuleRef["kind"],
@@ -171,21 +143,6 @@ const manifestDirectory = (
   return homes.size === 1 ? home : undefined;
 };
 
-/**
- * Finds the entry points of every module, keyed by module path (a module
- * without any maps to an empty list). `modules` assigns the universe files to
- * their modules; `packages` are the directories with a manifest, and `root` is the repository root manifests are read under.
- *
- * Without `globs`, a package's entry points are the files its `package.json`
- * names in `exports`, `main`, `module`, and `types`, as far as they are
- * JavaScript or TypeScript files and no `*.config.*` files (a target in `dist/` or
- * `build/` stands for the same-stem source under the package's `src/` or root,
- * when one exists), plus `index.<ts|js|…>`, `mod.rs`, `lib.rs`, and `__init__.py` at
- * the module root or its `src/`. A directory module that is a piece of a split
- * package also takes the manifest's targets that lie in it. Other directory
- * modules use the conventional files only. Non-empty `globs` replace all of that: entry points are the module
- * files matching any glob.
- */
 export const findEntryPoints = (
   root: string,
   modules: ReadonlyMap<string, ModuleRef>,

@@ -6,16 +6,12 @@ import { formatShare, plural } from "../render/format.js";
 import { swarmOf } from "./swarm.js";
 import type { BoundaryRow, WeakStructure } from "./weak-structure.js";
 
-/** The width the strip's dots are placed in, in pixels; the strip stretches to its card. */
 const STRIP_WIDTH = 300;
 const STRIP_PADDING = 8;
-/** Radius of the hottest territory's dot, and the least any dot gets, in pixels. */
 const LARGEST_DOT = 15;
 const SMALLEST_DOT = 3.5;
-/** Territories listed in the chart. */
 const CHART_ROWS = 20;
 
-/** Where a share of changes kept inside lies along the strip, in percent of its width. */
 const along = (containment: number): number =>
   ((STRIP_PADDING + containment * (STRIP_WIDTH - 2 * STRIP_PADDING)) /
     STRIP_WIDTH) *
@@ -31,7 +27,6 @@ const positioned = (
   return element;
 };
 
-/** A dot colored by the share of changes `containment` that stays inside. */
 const containmentDot = (
   className: string,
   containment: number,
@@ -42,7 +37,6 @@ const containmentDot = (
   return dot;
 };
 
-/** Every judged territory as a dot at the share of its changes that stay inside, sized by its heat, against the leak line. */
 const strip = (rows: readonly BoundaryRow[], limit: number): HTMLElement => {
   const max = Math.max(...rows.map(({ heatShare }) => heatShare), 1e-9);
   const placed = swarmOf(
@@ -162,7 +156,6 @@ const bodyOf = (model: WeakStructure): AnswerBody => {
   };
 };
 
-/** The card "Where the structure is weak". */
 export const weakStructureAnswer = (model: WeakStructure): Answer => ({
   question: "Where the structure is weak",
   icon: "leak",

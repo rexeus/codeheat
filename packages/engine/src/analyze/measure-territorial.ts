@@ -1,6 +1,3 @@
-// Owns the territorial part of an analysis: the territories of the latest
-// window, how well each one holds up to the way the code changes, and where to
-// start because of it.
 import { Effect } from "effect";
 import type { FileSystem, Path } from "effect";
 
@@ -24,21 +21,12 @@ import { measureTerritories } from "./measure-territories.js";
 import type { MeasuredTerritories } from "./measure-territories.js";
 import type { WindowHistories } from "./windows.js";
 
-/** The territories, the files with their territory, how they change together, and the places to start. */
 export type MeasuredTerritorial = MeasuredTerritories & {
   readonly entryPoints: ReadonlyArray<EntryPoint>;
   readonly territoryCoupling: ReadonlyArray<TerritoryCoupling>;
   readonly territoryCliques: ReadonlyArray<TerritoryClique>;
 };
 
-/**
- * Builds and describes the territories of `files` (see `measureTerritories`)
- * and measures each one's design fit over the latest window, the series, and
- * the reported `couplings`, then ranks the entry points among them, the copy
- * families, and the unstable interfaces. `minChanges` is
- * `Thresholds.minModuleCommits`; `limits` are the entry point gates of the
- * report's thresholds.
- */
 export const measureTerritorial = (options: {
   readonly root: string;
   readonly scope: string;

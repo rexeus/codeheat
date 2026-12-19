@@ -14,7 +14,6 @@ import { createHotspotSection } from "./hotspot-section.js";
 import { fileModuleSection, leastCohesiveSection } from "./module-panel.js";
 import { overviewIntro, overviewTitles } from "./overview-intro.js";
 
-/** Side panel: an overview until a file is selected, then its reasons and partners. */
 export type Panel = {
   readonly showOverview: () => void;
   readonly showFile: (path: string, partners: readonly Partner[]) => void;
@@ -22,11 +21,9 @@ export type Panel = {
 
 export type PanelData = {
   readonly files: ReadonlyMap<string, FileStats>;
-  /** Hottest first. */
   readonly hotspots: readonly FileStats[];
   readonly heat: HeatScale;
   readonly modules: readonly Module[];
-  /** The module of a file; `undefined` when the report does not list it. */
   readonly moduleOf: (path: string) => Module | undefined;
   readonly thresholds: {
     readonly minSharedCommits: number;
@@ -58,7 +55,6 @@ const distanceLabel = (distance: number): string => {
   return `${distance} ${distance === 1 ? "folder" : "folders"} apart`;
 };
 
-/** A button that selects `path`, keyed by the heat swatch of that file. */
 const fileButton = (
   { files, heat, select }: Context,
   path: string,
@@ -101,7 +97,6 @@ const partnerRow = (context: Context, partner: Partner): HTMLElement => {
     meta.append(h("span", "badge hidden-coupling", "no import"));
   }
   const body = h("span", "partner-body", pathLabel(partner.path), meta);
-  // A contract is no tile, so there is nothing to select.
   return h(
     "li",
     "",

@@ -1,9 +1,3 @@
-/**
- * Keeps public APIs narrow by reserving barrel-style export lists for package
- * entry points (`<apps|packages>/<name>/src/index.ts`). Modules inside a
- * package import directly from the module that owns a symbol.
- */
-
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 

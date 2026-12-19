@@ -13,7 +13,6 @@ const modulesNamed = (...paths: ReadonlyArray<string>) =>
 
 describe("measureRadius over the repository", () => {
   it("reports the typical change, the spread of nine in ten, and the share that stays in one module", () => {
-    // module counts 1 1 1 1 1 1 1 2 2 3: seven of ten stay in one module
     const touched = touching(
       ["a"],
       ["a"],
@@ -71,7 +70,6 @@ describe("measureRadius over the repository", () => {
 
 describe("measureRadius per module", () => {
   it("is the median number of modules the changes touching the module touched", () => {
-    // a: 1 1 2 2 3 -> 2; b: 2 2 3 -> 2; c: 3 -> 3; d is never touched
     const touched = touching(
       ["a"],
       ["a"],

@@ -7,8 +7,6 @@ import { analyzeOptionsFor } from "../testing/analyze-options.js";
 import { makeTempRepository } from "../testing/temp-repository.js";
 import { analyze } from "./analyze.js";
 
-// The window is the 12 months from 2025-06-01, the series the 24 from 2024-06-01:
-// the commits of 2024 and early 2025 are read for the series only.
 const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
 const BEFORE = "a\nb\nc\n";
@@ -65,7 +63,6 @@ layer(NodeServices.layer)(
 
           const report = yield* analyze(analyzeOptionsFor(repo));
 
-          // read on its own, the window holds a patch and a cherry-pick of it on a parallel line
           assert.strictEqual(report.window.commits, 2);
           assert.strictEqual(report.window.realCommits, 1);
           assert.strictEqual(report.mechanicalCommits.duplicates, 1);
@@ -119,7 +116,6 @@ layer(NodeServices.layer)(
 
           const report = yield* analyze(analyzeOptionsFor(repo));
 
-          // read on its own, the window holds the two commits of pull request 13, which is one change
           assert.strictEqual(report.window.commits, 2);
           assert.deepStrictEqual(
             [report.logicalChanges.by, report.logicalChanges.count],

@@ -19,7 +19,6 @@ const coupling = (
   ...flags,
 });
 
-/** Whether `src/a.ts`, changed in ten commits, sees its partner `b` as a distant coupling. */
 const distantFlags = (
   b: string,
   flags: Parameters<typeof coupling>[1],

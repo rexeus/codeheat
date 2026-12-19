@@ -1,10 +1,7 @@
-// Owns making one entry point of a territory's findings: a territory that is
-// both a boundary and a hotspot is one place to start, not two.
 import { roundReported } from "../report/precision.js";
 import { findingOf } from "./candidate.js";
 import type { Candidate, Entry } from "./candidate.js";
 
-/** The candidate with its own finding first, then the findings it is made of. */
 const findingsOf = (candidate: Candidate): Entry["findings"] => [
   findingOf(candidate),
   ...(candidate.parts ?? []),
@@ -21,16 +18,8 @@ const single = (candidate: Candidate): Entry => ({
   findings: findingsOf(candidate),
 });
 
-/** The hotspot numbers that add over territories: the heat in chronic hotspots and their number (the files of two territories are different files). */
 const HOTSPOT_SUMS = ["chronicHeatShare", "chronicFiles"] as const;
 
-/**
- * The evidence of a boundary between two territories with the hotspots of
- * both: the numbers of the boundary, which are those of both territories
- * together and so win over a hotspot's, and the hotspot numbers summed over
- * the hotspots of both territories (`HOTSPOT_SUMS`), not those of the one that
- * scores higher.
- */
 const betweenEvidence = (
   boundary: Candidate,
   hotspots: ReadonlyArray<Candidate>,
@@ -44,10 +33,6 @@ const betweenEvidence = (
   return { ...Object.fromEntries(sums), ...boundary.evidence };
 };
 
-/**
- * The entry of a boundary and the hotspots of its territories: the stronger
- * finding (the higher score, a boundary on a tie) leads.
- */
 const together = (
   boundary: Candidate,
   hotspots: ReadonlyArray<Candidate>,
@@ -78,17 +63,6 @@ const together = (
   };
 };
 
-/**
- * The entries of `candidates`: every candidate is one entry, except that a
- * `boundary` and the `hotspot` of a territory it concerns become one entry,
- * whose `kind`, `score`, `verdict`, and `designMove` are those of the stronger
- * (the higher score, a boundary on a tie), with all their findings, the
- * stronger first, the findings a boundary is made of after its own. Its
- * evidence holds the numbers of all of them (the stronger's win where a name
- * repeats), its `territories` are those of all of them, and its `files` are
- * empty, since the entry then concerns whole territories. A boundary between
- * two territories takes the hotspots of both.
- */
 export const entriesOf = (
   candidates: ReadonlyArray<Candidate>,
 ): ReadonlyArray<Entry> => {

@@ -29,7 +29,6 @@ describe("rankEntryPoints", () => {
   it("ranks by score from 1, on the share of the production code's heat that leaks", () => {
     const ranked = rankEntryPoints(input());
 
-    // a sixth of the heat each, times 0.9 down to 0.4 of it leaking
     expect(
       ranked.map(({ rank, kind, territories: ids }) => [rank, kind, ids]),
     ).toStrictEqual([
@@ -67,7 +66,6 @@ describe("rankEntryPoints", () => {
       }),
     );
 
-    // the copies score about 0.0099, below every boundary, yet they are listed
     expect(ranked.map(({ kind }) => kind)).toStrictEqual([
       "boundary",
       "boundary",
@@ -208,8 +206,6 @@ describe("rankEntryPoints of one territory", () => {
     expect(
       ranked.filter(({ territories: ids }) => ids[0] === "a"),
     ).toHaveLength(1);
-    // heat of a: (1000 + 1500) / 7500; boundary a third × 0.9 × 1.5 = 0.45
-    // against hotspot 1500 / 7500 = 0.2
     expect(first?.kind).toBe("boundary");
     expect(first?.score).toBe(0.45);
     expect(first?.files).toStrictEqual([]);

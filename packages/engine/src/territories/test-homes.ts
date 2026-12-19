@@ -1,12 +1,7 @@
-// Owns where test code goes whose home is a directory: the code it belongs to
-// may lie in several territories once its folder is split, and test code then
-// has a `tests` child of the territory that holds them all, so that its heat
-// does not inflate one sibling.
 import { isTestPath } from "../modules/test-path.js";
 import { ancestorDirectories } from "./folders.js";
 import type { Part, TreeNode } from "./part.js";
 
-/** Every childless node, with the chain of nodes from the root down to it. */
 const leafChains = (root: TreeNode): ReadonlyArray<ReadonlyArray<TreeNode>> => {
   const chains: Array<ReadonlyArray<TreeNode>> = [];
   const visit = (chain: ReadonlyArray<TreeNode>): void => {
@@ -25,7 +20,6 @@ const leafChains = (root: TreeNode): ReadonlyArray<ReadonlyArray<TreeNode>> => {
   return chains;
 };
 
-/** Those of `directories` that have any of the code `files` below them. */
 const reached = (
   files: ReadonlyArray<string>,
   directories: ReadonlySet<string>,
@@ -37,7 +31,6 @@ const reached = (
       .filter((directory) => directories.has(directory)),
   );
 
-/** The chains of the leaves that hold code below each of `directories`. */
 const chainsBelow = (
   root: TreeNode,
   directories: ReadonlySet<string>,
@@ -56,7 +49,6 @@ const chainsBelow = (
   return below;
 };
 
-/** The deepest node that every chain passes through. */
 const commonNode = (
   chains: ReadonlyArray<ReadonlyArray<TreeNode>>,
 ): TreeNode | undefined => {
@@ -67,7 +59,6 @@ const commonNode = (
   return shared.at(-1);
 };
 
-/** The longest directory that all of `files` are below; "" when there is none. */
 const commonDirectory = (files: ReadonlyArray<string>): string => {
   const [first = ""] = files;
   const shared = ancestorDirectories(first).filter((directory) =>
@@ -86,12 +77,6 @@ const testsPart = (files: ReadonlyArray<string>): Part => ({
   rest: [],
 });
 
-/**
- * Adds, under each node that holds all the code some test code belongs to
- * (`placedIn`: test file to the directory whose code it belongs to) when that
- * code lies in several leaves, a `tests` child holding those tests. Test code
- * whose code lies in one leaf, or in none, is left to the caller.
- */
 export const withTestHomes = (
   root: TreeNode,
   placedIn: ReadonlyMap<string, string>,

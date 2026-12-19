@@ -1,13 +1,9 @@
-// Owns counting how the changes touching a part spread over its folders: how
-// many touched each folder, each pair, and just one.
 import type { FolderCut } from "./folders.js";
 import { pairKey } from "./keep-together.js";
 import type { Evidence } from "./part.js";
 
-/** The owner of files that belong to no folder of the cut. */
 const REST = "\0rest";
 
-/** The folder (or `REST`) each file of the cut belongs to. */
 export const ownersOf = (cut: FolderCut): ReadonlyMap<string, string> =>
   new Map<string, string>([
     ...[...cut.big].flatMap(([key, files]) =>
@@ -20,7 +16,6 @@ const bump = (counts: Map<string, number>, key: string): void => {
   counts.set(key, (counts.get(key) ?? 0) + 1);
 };
 
-/** Counts one change that touched `owners` (sorted, distinct): each of them, and each pair of folders. */
 const countOwners = (
   owners: ReadonlyArray<string>,
   per: Map<string, number>,
@@ -36,10 +31,6 @@ const countOwners = (
   }
 };
 
-/**
- * How many of the `touching` changes touched each part (loose files count as
- * one, `REST`), each pair of folders, and how many stayed inside one part.
- */
 export const tallyParts = (
   touching: ReadonlySet<number>,
   owner: ReadonlyMap<string, string>,

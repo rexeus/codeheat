@@ -5,7 +5,6 @@ import { Effect, Schema } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeCoupledProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat inspect against a git repository", () => {
   it.live("returns several entries when inspect is given a glob", () =>
     Effect.gen(function* () {
@@ -61,8 +60,6 @@ const inspectedPaths = (stdout: string) =>
     Effect.map(({ matches }) => matches.map(({ path }) => path)),
   );
 
-// How paths resolve is the engine's concern (inspect-from.integration.test.ts);
-// these journeys prove the CLI hands over its working directory and the spelling.
 describe("codeheat inspect with exact paths", () => {
   it.live("resolves a path relative to the working directory", () =>
     Effect.gen(function* () {
@@ -107,7 +104,6 @@ describe("codeheat inspect --entry", () => {
       const inspected = yield* Schema.decodeUnknownEffect(InspectResult)(
         JSON.parse(result.stdout),
       );
-      // c.ts changes only in the first of the 4 commits, which also changes a.ts and b.ts
       expect(inspected.modules).toMatchObject([
         {
           entryPoints: ["src/c.ts"],

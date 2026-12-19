@@ -21,11 +21,6 @@ const read = (repo: TempRepository, universe: ReadonlyArray<string>) =>
     universe: new Set(universe),
   }).pipe(Effect.provide(Git.layer(repo.directory)));
 
-/**
- * A file with a change that another commit's edit sits on top of, so that
- * reverting the change cannot give the file back an object it had: only the
- * patches show it is an undo. Returns the file's revisions and the reverts.
- */
 const revertUnderLaterEdit = (repo: TempRepository, path: string) =>
   Effect.gen(function* () {
     yield* repo.commit("2026-03-01T12:00:00Z", { [path]: lines(10) });
@@ -55,7 +50,6 @@ layer(NodeServices.layer)(
 
           const result = yield* revertUnderLaterEdit(repo, "a.ts");
 
-          // the creation and the later edit; the change and its revert cancel out
           assert.deepStrictEqual(result, { revisions: 2, reverts: 2 });
         }),
     );
@@ -179,11 +173,6 @@ layer(NodeServices.layer)(
   },
 );
 
-/**
- * The original is dated after the revert that undoes it and reached first,
- * through a merge, so the scan reads it before the revert that names it.
- * `revert` makes the revert commit, dated before the original.
- */
 const revertDatedBeforeItsOriginal = (
   repo: TempRepository,
   revert: (original: string) => Effect.Effect<void>,

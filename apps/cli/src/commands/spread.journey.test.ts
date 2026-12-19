@@ -5,7 +5,6 @@ import { Effect, Schema } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeCliqueProject, makeCoupledProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat reports how far a change spreads", () => {
   it.live(
     "puts the change radius and propagation cost into analyze --json",

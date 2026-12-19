@@ -1,5 +1,3 @@
-// Owns the terminal view of how the design moved over the analysis window:
-// the verdict, the modules losing cohesion, the hotspots by age, and the fixes.
 import type { FileStats, Module, Report } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -9,13 +7,11 @@ import type { Style } from "./style.js";
 const TOP_ERODING_MODULES = 3;
 const TOP_CHRONIC_HOTSPOTS = 3;
 const MS_PER_MONTH = 30.4375 * 24 * 60 * 60 * 1000;
-/** Windows between these lengths, in months, are called quarters. */
 const QUARTER_MONTHS = { min: 2.5, max: 3.5 };
 
 const plural = (count: number, one: string, many: string): string =>
   `${count} ${count === 1 ? one : many}`;
 
-/** What to call `count` windows of the series: quarters when they are about that long, else by their length. */
 const windowNoun = (series: Report["series"], count: number): string => {
   const [first] = series;
   const months =
@@ -31,11 +27,9 @@ const windowNoun = (series: Report["series"], count: number): string => {
       );
 };
 
-/** A fitted share as a percentage: the report keeps the line's own values, but no share is below 0 % or above 100 %. */
 const share = (value: number): string =>
   percent(Math.min(1, Math.max(0, value)));
 
-/** The verdict on the whole repository as one sentence with the numbers behind it. */
 const verdictLine = (report: Report): string | undefined => {
   const { erosion, series, thresholds } = report;
   if (erosion === null) {
@@ -62,7 +56,6 @@ const verdictLine = (report: Report): string | undefined => {
   return `${verdict}${quiet}.`;
 };
 
-/** Modules still changing whose cohesion fell by more than chance explains (their `verdict` is `eroding`), most eroded first. */
 const erodingModules = ({
   modules,
 }: Report): ReadonlyArray<
@@ -111,7 +104,6 @@ const hotspotLines = (report: Report): ReadonlyArray<string> => {
   ];
 };
 
-/** The share of fixes, or that it is unknown; nothing without counted changes. */
 const fixLines = ({
   fixDensity,
   modules,
@@ -148,14 +140,6 @@ const fixLines = ({
   ];
 };
 
-/**
- * The "Over time" section, headed with where the series starts (it can start
- * before the analysis window: see `Report.seriesSince`): whether the design is holding or eroding, the
- * three modules whose cohesion fell most while still changing, how many
- * hotspots are chronic or acute, and how many changes are fixes. Parts the
- * report has no data for are left out, and so is the whole section when none
- * has. Ends with an empty line when it is not empty.
- */
 export const overTimeSection = (
   report: Report,
   style: Style,
@@ -173,7 +157,6 @@ export const overTimeSection = (
     : [style.bold(`Over time${span}`), ...lines, ""];
 };
 
-/** What a file's heat says on one line: nothing for a file that is neither chronic nor acute. */
 export const heatLines = ({
   heat,
 }: Pick<FileStats, "heat">): ReadonlyArray<string> => {

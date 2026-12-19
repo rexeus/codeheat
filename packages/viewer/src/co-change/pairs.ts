@@ -1,5 +1,3 @@
-// Owns the answer to "what changes together?": the pairs of territories that
-// keep changing in the same changes (`Report.territoryCoupling`).
 import type { Report } from "@codeheat/engine";
 
 import { distinctNameParts } from "../territories/distinct-names.js";
@@ -9,23 +7,17 @@ import type {
   TerritoryIndex,
 } from "../territories/territory-index.js";
 
-/** One side of a pair. */
 export type PairSide = {
   readonly id: string;
   readonly name: NameParts;
-  /** The share of its changes that stay inside it; `null` when it has none counted. */
   readonly containment: number | null;
 };
 
 export type TerritoryPair = {
-  /** The hotter territory of the two. */
   readonly a: PairSide;
   readonly b: PairSide;
-  /** Counted changes that touched both. */
   readonly sharedChanges: number;
-  /** Coupled file pairs between the two. */
   readonly filePairs: number;
-  /** Of those, the pairs no import links: hidden coupling. */
   readonly hiddenPairs: number;
 };
 
@@ -33,9 +25,7 @@ export type CoChange =
   | { readonly kind: "none"; readonly note: string }
   | {
       readonly kind: "some";
-      /** Strongest first: most shared changes, then most hidden pairs. */
       readonly pairs: readonly [TerritoryPair, ...TerritoryPair[]];
-      /** File pairs with no import between them, summed across all the pairs. */
       readonly hiddenPairs: number;
     };
 
@@ -49,13 +39,6 @@ const byStrength = (one: TerritoryPair, other: TerritoryPair): number =>
     `${other.a.name.base} ${other.b.name.base}`,
   );
 
-/**
- * The pairs of territories the report found changing together, strongest
- * first, each named so that it tells itself apart from the territories beside
- * it. A pair whose territory the report does not know is left out. Says so
- * plainly when the report has no territories or no pair shares enough changes
- * (`thresholds.minSharedCommits`).
- */
 export const coChangeOf = (report: Report, index: TerritoryIndex): CoChange => {
   if (index.recommended.length === 0) {
     return { kind: "none", note: NO_TERRITORIES };

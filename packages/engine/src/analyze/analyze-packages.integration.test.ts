@@ -25,7 +25,6 @@ layer(NodeServices.layer)("analyze package detection", (it) => {
           "scripts/package.json": '{ "name": "scripts" }\n',
           "scripts/run.ts": "export const run = 1;\n",
         });
-        // ignored after the fact: the manifest stays tracked
         yield* repo.commit(day(2), { "scripts/.gitignore": "*.json\n" });
         yield* repo.commit(day(3), {
           "app/main.ts": "export const main = 2;\n",

@@ -1,5 +1,3 @@
-// Owns finding unstable interfaces: files that many others depend on and that
-// change more often than those dependents do.
 import { Order } from "effect";
 
 import { countedChanges } from "../coupling/coupling.js";
@@ -8,13 +6,10 @@ import type { ModuleRef } from "../modules/detect.js";
 import { isTestPath } from "../modules/test-path.js";
 import type { UnstableInterface } from "../report/unstable-interface.js";
 
-/** Fewest dependents (see `UnstableInterface.fanIn`) that make a file an interface many rely on. */
 export const MIN_FAN_IN = 5;
 
-/** Fewest logical changes a file needs before its changes count as frequent. */
 export const MIN_INTERFACE_CHANGES = 5;
 
-/** The report keeps this many unstable interfaces, the ones that changed most dependents first. */
 const MAX_UNSTABLE_INTERFACES = 50;
 const SHOWN_DEPENDENTS = 5;
 
@@ -23,7 +18,6 @@ type Candidate = {
   readonly dependents: ReadonlySet<string>;
   readonly changes: number;
   readonly medianDependentChanges: number;
-  /** Counted changes shared with each dependent. */
   readonly together: Map<string, number>;
 };
 
@@ -35,7 +29,6 @@ const median = (values: ReadonlyArray<number>): number => {
     : Math.floor(((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2);
 };
 
-/** Files with enough dependents and logical changes that change more often than the typical dependent. */
 const candidatesOf = (
   dependents: ReadonlyMap<string, ReadonlySet<string>>,
   changesOf: (path: string) => number,
@@ -65,7 +58,6 @@ const candidatesOf = (
       : [];
   });
 
-/** Credits `candidate` with one more shared change for each of its dependents among the files of one change. */
 const creditDependents = (
   candidate: Candidate,
   commit: Uint32Array,
@@ -79,7 +71,6 @@ const creditDependents = (
   }
 };
 
-/** Counts, per candidate, the counted changes it shares with each of its dependents. */
 const countTogether = (
   candidates: ReadonlyArray<Candidate>,
   history: Pick<History, "changes" | "paths">,
@@ -115,17 +106,6 @@ const byRipple = (a: UnstableInterface, b: UnstableInterface): number =>
   b.fanIn - a.fanIn ||
   Order.String(a.path, b.path);
 
-/**
- * The unstable interfaces among the files that others depend on:
- * `dependents` maps a file to the files that depend on it (see
- * `dependentsByFile`), test code left out by the caller. A file is one when at
- * least `MIN_FAN_IN` files depend on it, it has at least
- * `MIN_INTERFACE_CHANGES` logical changes (`FileStats.changes`: the churn of an
- * interface is how often it was changed as a whole, not how many changes it
- * took), and more changes than the median of its dependents. The
- * `MAX_UNSTABLE_INTERFACES` that changed together with the most dependents come
- * first, then more changes, higher fan-in, and path.
- */
 export const unstableInterfaces = (
   dependents: ReadonlyMap<string, ReadonlySet<string>>,
   history: Pick<History, "changes" | "paths" | "files">,

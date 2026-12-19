@@ -4,7 +4,6 @@ import type { Coupling } from "../report/report.js";
 import { rankFiles } from "./hotspots.js";
 import type { FileMeasure } from "./hotspots.js";
 
-/** A file whose weighted lines are `loc + complexityTotal`. */
 const measure = (
   path: string,
   revisions: number,
@@ -39,8 +38,6 @@ const coupling = (
 });
 
 describe("rankFiles", () => {
-  // log-max normalization: revisions max 7 gives log(1+r)/log(8) = 1, 2/3, 1/3, 0
-  // for 7, 3, 1, 0; weighted lines max 15 gives log(1+w)/log(16) = 1/2 for 3 and 1 for 15
   const files = [
     measure("a.ts", 7, 2, 1),
     measure("b.ts", 3, 10, 5),
@@ -106,17 +103,12 @@ describe("rankFiles", () => {
 
 describe("rankFiles weighting and precision", () => {
   it("scores a flat file by its lines, so a barrel that keeps changing stays visible", () => {
-    // weighted lines 40 (40 + 0) against 120 (60 + 60), both 7 revisions
     const ranked = rankFiles(
       [measure("index.ts", 7, 40, 0), measure("deep.ts", 7, 60, 60)],
       [],
     );
 
-    expect(ranked.map(({ score }) => score)).toStrictEqual([
-      1,
-      // ln(41) / ln(121) = 0.77434
-      0.7743,
-    ]);
+    expect(ranked.map(({ score }) => score)).toStrictEqual([1, 0.7743]);
   });
 
   it("rounds the reported complexity mean to four decimals", () => {

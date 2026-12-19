@@ -5,7 +5,6 @@ import { Effect, Schema } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeCliqueProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat shows distant coupling in the terminal", () => {
   it.live(
     "lists distant couplings and the clique ahead of the plain coupling table",

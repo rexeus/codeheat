@@ -6,7 +6,6 @@ import { territoryRecord } from "../testing/territory-record.js";
 import type { Level } from "./levels.js";
 import { measureLevel } from "./measure-level.js";
 
-/** Four territories: a, b, and d are code, t is test-only, o is a bucket. */
 const LEVEL: Level = {
   detail: 2,
   areas: [
@@ -199,7 +198,6 @@ describe("measureLevel cliques, pairs, and fixes", () => {
 
 describe("measureLevel erosion", () => {
   it("fits the containment of each window of the series", () => {
-    // a keeps 90, 75, 60, 45, 30, and 15 percent of its 40 changes to itself
     const window = (local: number) => ({
       history: changeHistory([
         ...times(local, "a/x.ts"),

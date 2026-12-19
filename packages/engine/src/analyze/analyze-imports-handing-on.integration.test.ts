@@ -14,7 +14,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 const day = (number: number): string =>
   `2026-05-${String(number).padStart(2, "0")}T12:00:00Z`;
 
-/** Files that never change after the first commit, so they take part in no coupling. */
 const still: Record<string, string> = {
   "src/registry.ts":
     "export default import.meta.glob('./pages/*.ts', { eager: true });\n",
@@ -35,7 +34,6 @@ const still: Record<string, string> = {
   "src/constants/index.ts": "export const A = 1;\n",
 };
 
-/** Files that all change in the same three commits; each imports what its name says, and `target.ts` is what they may reach. */
 const changing = (version: number): Record<string, string> =>
   Object.fromEntries(
     Object.entries({
@@ -78,7 +76,6 @@ const analyzeFixture = Effect.gen(function* () {
   });
 });
 
-/** The `imports` of `src/<main>` and `src/target.ts`; `main` sorts before `target`, so it is `a`. */
 const relationOf = (
   report: Effect.Success<typeof analyzeFixture>,
   main: string,

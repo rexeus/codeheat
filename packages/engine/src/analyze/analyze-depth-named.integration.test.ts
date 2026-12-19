@@ -13,15 +13,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
 const manifest = `${JSON.stringify({ main: "src/index.ts" })}\n`;
 
-/**
- * A name that a named re-export takes is certain even when what it stands for
- * is out of sight; one package per case, each with a one-line `impl.ts`.
- *
- * - excluded: `Client` comes from a file that `--exclude` removed from the universe
- * - asset: `logo` comes from an image
- * - missing: `gone` comes from a file that does not exist
- * - forwarding: `a` comes from a file that only forwards a package with `export *`
- */
 const files: Readonly<Record<string, string>> = {
   "packages/excluded/package.json": manifest,
   "packages/excluded/src/index.ts":

@@ -3,10 +3,6 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// The tile text colors are tokens in the stylesheets the page inlines. They
-// are read from source in the build's cascade order (`STYLESHEETS` in
-// build.ts) and minified the same way, so the test needs no build; it guards
-// that every pair of fill and ink meets WCAG AA (4.5:1) in both color schemes.
 const STYLESHEETS = [
   "src/document/styles.css",
   "src/document/page.css",
@@ -29,7 +25,6 @@ const schemes = {
 
 type Scheme = keyof typeof schemes;
 
-/** The value of a custom property in a scheme, following `var(--other)` and falling back to the light scheme. */
 const tokenOf = (scheme: Scheme, name: string): string => {
   for (const block of [schemes[scheme], schemes.light]) {
     const value = new RegExp(`--${name}:\\s*([^;]+);`, "u").exec(block)?.[1];
@@ -135,7 +130,6 @@ describe.each(["light", "dark"] as const)(
   },
 );
 
-/** The declarations of the first rule whose selector is exactly `selector`. */
 const declarationsOf = (selector: string): string => {
   const rule = new RegExp(
     `(?:^|\\})\\s*${selector.replaceAll(".", "\\.")}\\s*\\{([^}]*)\\}`,
@@ -147,7 +141,6 @@ const declarationsOf = (selector: string): string => {
   return rule[1];
 };
 
-/** The value a rule declares for a property, with a `var(--token)` followed to the color it names in `scheme`. */
 const resolvedDeclaration = (
   scheme: Scheme,
   selector: string,

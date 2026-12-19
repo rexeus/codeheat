@@ -6,7 +6,6 @@ import { ParserUnavailable } from "../languages/language-adapters.js";
 import { journey } from "../testing/journey-harness.js";
 import { makeDepthProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat measures module depth", () => {
   it.live("reports the depth of a module in analyze --json", () =>
     Effect.gen(function* () {

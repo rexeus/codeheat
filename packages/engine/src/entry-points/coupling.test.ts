@@ -54,7 +54,6 @@ describe("couplingEntries", () => {
   it("scores the heat of the two files times how tightly they change together", () => {
     const [entry] = entries([coupling("a/x.ts", "b/x.ts")]);
 
-    // heat 2 / 10, degree 0.6
     expect(entry?.score).toBeCloseTo(0.12, 10);
     expect(entry?.kind).toBe("coupling");
     expect(entry?.files).toStrictEqual(["a/x.ts", "b/x.ts"]);

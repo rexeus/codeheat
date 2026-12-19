@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { moduleRecord } from "../testing/module-record.js";
 import { moduleCoChange, moduleCouplings } from "./module-co-change.js";
 
-/** `count` commits that each touched exactly `paths`. */
 const commitsOf = (
   count: number,
   ...paths: ReadonlyArray<string>

@@ -2,11 +2,6 @@ import type { Report } from "@codeheat/engine";
 
 import type { Territory } from "./territory-index.js";
 
-/**
- * How a territory holds up: it `leaks` or `holds` as the engine judged it for
- * the verdict (`Report.verdict`), or it is `unjudged`, with the `reason` in a
- * few plain words.
- */
 export type Standing =
   | { readonly kind: "leaks"; readonly containment: number }
   | { readonly kind: "holds"; readonly containment: number }
@@ -14,16 +9,6 @@ export type Standing =
 
 const unjudged = (reason: string): Standing => ({ kind: "unjudged", reason });
 
-/**
- * Why the engine did not judge `territory`. Test code and leftover files are
- * not judged. A territory with no counted change either saw no change at all
- * or changed only in changes of more than `maxCommitFiles` files, which the
- * engine does not count for spread; one with fewer than `minModuleCommits`
- * counted changes has too few for its share to mean anything. One without a
- * partner keeps little inside but shares changes with no other territory,
- * which says nothing about where it leaks. A report from before the verdict
- * judged nothing, so any other territory is only not judged.
- */
 const whyUnjudged = (
   territory: Territory,
   { maxCommitFiles, minModuleCommits }: Report["thresholds"],
@@ -48,7 +33,6 @@ const whyUnjudged = (
     : unjudged("not judged");
 };
 
-/** How `territory` holds up, read from the territories the engine judged for the verdict. */
 export const standingOf = (
   territory: Territory,
   { verdict, thresholds }: Pick<Report, "verdict" | "thresholds">,

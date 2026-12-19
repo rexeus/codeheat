@@ -1,7 +1,3 @@
-// Owns the one line each territory carries about what it is: its manifest's
-// description, else the first sentence of its README, else its most changed
-// files. Manifests and READMEs are read from the work tree, only those git
-// tracks as regular files.
 import { Effect, FileSystem, Option, Path } from "effect";
 
 import type { Territories } from "../report/territory.js";
@@ -11,17 +7,12 @@ import { manifestDescription } from "./manifest-description.js";
 import type { TerritoryFile } from "./node-measures.js";
 import { readmeSentence } from "./readme-sentence.js";
 
-/** Larger manifests and READMEs are not read. */
 const MAX_DOCUMENT_BYTES = 262_144;
-/** Manifests and READMEs read at once; bounds open file handles. */
 const READ_CONCURRENCY = 8;
-/** Manifest names that can declare a description, the preferred first. */
 const MANIFESTS = ["package.json", "Cargo.toml", "pyproject.toml", "pom.xml"];
-/** README names, the preferred first. */
 const README = /^readme(?:\.(md|markdown|mdx|rst|txt))?$/iu;
 const README_ORDER = ["md", "markdown", "mdx", "rst", "txt", undefined];
 
-/** The tracked manifest and README of each directory ("" is the root). */
 type Documents = {
   readonly manifests: ReadonlyMap<string, string>;
   readonly readmes: ReadonlyMap<string, string>;
@@ -60,12 +51,6 @@ const documentsOf = (tracked: ReadonlyArray<string>): Documents => {
   return { manifests, readmes };
 };
 
-/**
- * The directories whose documents describe a territory: its own, then those
- * above it that the territory's path skipped over (a package whose code all
- * lies in `src` is `packages/x/src` when it is not itself a package), but not
- * those of its parent.
- */
 const documentedDirectories = (
   draft: TerritoryDraft,
   parentPath: string,
@@ -96,7 +81,6 @@ const readDocument = (
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const location = path.join(root, file);
-    // git tracks a regular file, but the work tree may hold a link in its place.
     if (Option.isSome(yield* Effect.option(fs.readLink(location)))) {
       return undefined;
     }
@@ -107,7 +91,6 @@ const readDocument = (
     return yield* fs.readFileString(location);
   }).pipe(Effect.orElseSucceed(() => undefined));
 
-/** What the manifest or README of the first of `directories` that says something says, as one safe line. */
 const documentedAs = (
   root: string,
   files: ReadonlyMap<string, string>,
@@ -134,7 +117,6 @@ const documentedAs = (
     return undefined;
   });
 
-/** What the manifest of the first of `directories` that has a description says, else what the first README with a sentence says. */
 const documentationOf = (
   root: string,
   documents: Documents,
@@ -177,13 +159,6 @@ const describe = (
   return tidy(text === "" ? draft.path : text);
 };
 
-/**
- * Gives each territory its description. A package or folder takes the
- * `description` of its manifest, else the first sentence of its README, else
- * names its most changed files; a group, loose files, a bucket, and test-only
- * code say what they are and name their most changed files. `tracked` lists
- * the regular files git tracks, from which the manifests and READMEs are found.
- */
 export const describeTerritories = (
   root: string,
   tree: TerritoryTree,

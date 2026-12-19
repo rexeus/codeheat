@@ -6,7 +6,6 @@ import type { ExportWorld } from "./export-resolution.js";
 
 type Binding = SourceExports["names"][number]["binding"];
 
-/** What a file exports: names with their bindings, and the specifiers of its `export * from`. */
 type Listing = {
   readonly names?: Readonly<Record<string, Binding>>;
   readonly forwarded?: ReadonlyArray<string>;
@@ -18,11 +17,6 @@ const taken = (specifier: string, name: string): Binding => ({
   name,
 });
 
-/**
- * A world written as data. Files and specifiers are the same strings, so a
- * file `./a` is reached by the specifier `./a`; `unloaded` files exist but were
- * not read, and any other specifier names no file.
- */
 const worldOf = (
   listings: Readonly<Record<string, Listing>>,
   unloaded: ReadonlyArray<string> = [],
@@ -291,7 +285,6 @@ describe("resolveExport of names out of sight", () => {
   });
 });
 
-/** `x` reaches level 0 over `levels` diamonds, so the paths to it number 2^levels. */
 const ladder = (levels: number): ExportWorld => {
   const listings: Record<string, Listing> = {
     [`./n${levels}`]: { names: { x: local("x") } },

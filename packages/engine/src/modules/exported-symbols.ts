@@ -1,5 +1,3 @@
-// Owns counting the names a module exports: those of its entry points,
-// followed through `export * from` into the files of the same module.
 import { Effect, FileSystem, Path } from "effect";
 
 import { adapterFor } from "../code/language-adapter.js";
@@ -13,19 +11,14 @@ import { resolveExport } from "./export-resolution.js";
 import type { ExportWorld } from "./export-resolution.js";
 
 export type SymbolSources = {
-  /** Absolute path of the work tree root. */
   readonly root: string;
   readonly adapters: ReadonlyArray<LanguageAdapter>;
-  /** Resolves the specifiers of `export * from`; only relative ones can name a file. */
   readonly resolve: Resolver;
-  /** The module of every universe file. */
   readonly modules: ReadonlyMap<string, ModuleRef>;
 };
 
-/** A file to load; a required one must be listable, for the others the answer only gets less exact. */
 type Visit = { readonly file: string; readonly required: boolean };
 
-/** The exports of `file`; undefined when no adapter reads it, it is unreadable, or the adapter cannot list them. */
 const listExports = (
   { root, adapters }: SymbolSources,
   file: string,
@@ -45,7 +38,6 @@ const listExports = (
     return adapter.exports(file, source);
   }).pipe(Effect.orElseSucceed(() => undefined));
 
-/** The universe file that `specifier`, written in `from`, names, when it is exactly one. */
 const fileNamedBy = (
   { resolve }: SymbolSources,
   from: string,
@@ -56,7 +48,6 @@ const fileNamedBy = (
   return resolved && files.length === 1 ? target : undefined;
 };
 
-/** The files of `module` that the exports of `file` refer to: the `export * from` sources, which are required, and the modules that named exports are taken from. */
 const referencedFiles = (
   sources: SymbolSources,
   module: string,
@@ -85,12 +76,6 @@ const referencedFiles = (
   return visits;
 };
 
-/**
- * Lists the file of a visit and the files it refers to. A file that cannot be
- * listed or forwards what cannot be followed aborts the whole count when the
- * visit is required; otherwise it is left out, its names staying unknown to
- * the importer, which is no reason to give up.
- */
 const readVisit = (
   sources: SymbolSources,
   module: string,
@@ -114,13 +99,6 @@ const readVisit = (
     return { listed, next };
   });
 
-/**
- * The exports of `entryPoints` and of every file of `module` they reach by
- * re-exporting; undefined when a file that `export *` forwards cannot be
- * listed, or a forwarded specifier does not name exactly one file of the
- * module. A file that only a named re-export reaches is left out when it
- * cannot be listed or forwards what cannot be followed.
- */
 const loadExports = (
   sources: SymbolSources,
   module: string,
@@ -163,7 +141,6 @@ const loadExports = (
     return loaded;
   });
 
-/** The names `entry` may export: its own, and those of the files its `export *` reaches (not their `default`). */
 const candidateNames = (
   { loaded, fileOf }: ExportWorld,
   entry: string,
@@ -192,17 +169,6 @@ const candidateNames = (
   return names;
 };
 
-/**
- * The number of distinct names `entryPoints` export, all of them files of
- * `module`: a name counts once however many entry points export it. Within an
- * entry point, the names of its own and of the files it forwards with
- * `export * from` (relative specifiers, transitively, `default` left out); a
- * name that two `export *` sources export as different bindings, and that the
- * file does not export itself, is not exported. Undefined when that cannot be
- * told exactly: a file is read by no adapter, unreadable or unlistable, a
- * forwarded specifier does not name exactly one file of the module, or two
- * bindings of a name cannot be told apart.
- */
 export const countExportedNames = (
   sources: SymbolSources,
   module: string,

@@ -6,7 +6,6 @@ import { DEFAULT_THRESHOLDS } from "../testing/report-defaults.js";
 import { fitRecord, territoryRecord } from "../testing/territory-record.js";
 import { judgeVerdict } from "./judge-verdict.js";
 
-/** A territory at the recommended detail: `{ id, heat, containment }`, a folder with 20 changes that leaks to a territory elsewhere unless overridden. */
 type PartSpec = {
   readonly id: string;
   readonly heat: number;
@@ -18,7 +17,6 @@ type PartSpec = {
 
 const ELSEWHERE = { territory: "elsewhere", sharedChanges: 5, share: 0.25 };
 
-/** A root with `parts` as its children, all visible at the one detail, which is the recommended one. */
 const territoriesOf = (parts: ReadonlyArray<PartSpec>): Territories => ({
   recommended: 1,
   details: [{ level: 1, ids: parts.map(({ id }) => id) }],
@@ -68,7 +66,6 @@ const judge = (
     },
   });
 
-/** One leaking and one holding territory with the given heat. */
 const twoParts = (
   leaking: number,
   holding: number,
@@ -129,7 +126,6 @@ describe("judgeVerdict leak target", () => {
   });
 
   it("leaves such a territory out of the judged ones, and judges the rest", () => {
-    // a is not judged (no leak target), b leaks, c holds: 30 % leaks
     const verdict = judge([
       { id: "a", heat: 0.4, containment: 0.3, partner: null },
       { id: "b", heat: 0.3, containment: 0.3 },
@@ -294,7 +290,6 @@ describe("judgeVerdict order", () => {
 
 describe("judgeVerdict on the shares it reports", () => {
   it("decides the level on the rounded leak share, so a reported 0.2 is never holds", () => {
-    // 0.1994 + 0.0006 sums to just below 0.2 in floating point
     const verdict = judge([
       { id: "t1", heat: 0.8, containment: 0.9 },
       { id: "t2", heat: 0.1994, containment: 0.3 },
@@ -305,7 +300,6 @@ describe("judgeVerdict on the shares it reports", () => {
   });
 
   it("decides on the rounded coverage, so a reported half of the heat has a level", () => {
-    // 0.25 + 0.1284 + 0.1216 sums to just below 0.5 in floating point
     const verdict = judge([
       { id: "t1", heat: 0.25, containment: 0.9 },
       { id: "t2", heat: 0.1284, containment: 0.9 },

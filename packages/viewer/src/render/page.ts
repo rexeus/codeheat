@@ -9,7 +9,6 @@ import { showEmptyNotice } from "./empty-report.js";
 import { renderHeader, renderLegend } from "./header.js";
 import { mountModeSwitch } from "./mode-switch.js";
 
-/** The skeleton elements the page template provides. */
 export const findPage = () => ({
   app: byId("app", HTMLElement),
   modeSwitch: byId("mode-switch", HTMLFieldSetElement),
@@ -23,7 +22,6 @@ export const findPage = () => ({
 
 export type Page = ReturnType<typeof findPage>;
 
-/** The heading, the legend and the color-mode switch. */
 export const mountChrome = (report: Report, page: Page): void => {
   renderHeader(report, {
     title: byId("repository", HTMLElement),
@@ -35,11 +33,6 @@ export const mountChrome = (report: Report, page: Page): void => {
   showEmptyNotice(report, page.stage);
 };
 
-/**
- * Reads the filter box on every keystroke: shows how many files of `scope()`
- * match and hands the matcher (or `null` for an empty filter) to `onChange`.
- * Returns a function that shows the count again, for when the scope changes.
- */
 export const mountFilter = (
   page: Page,
   scope: () => FilterScope,

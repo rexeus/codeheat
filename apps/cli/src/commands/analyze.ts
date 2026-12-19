@@ -93,8 +93,6 @@ export const analyzeCommand = Command.make(
       out: flags.out,
     });
     const cwd = yield* WorkingDirectory;
-    // A path argument both locates the repository and narrows the universe,
-    // so `codeheat analyze ../other-repo` works from anywhere.
     const target = yield* resolveAnalysisTarget(cwd, path);
     const report = yield* analyze({
       ...target,
@@ -116,7 +114,6 @@ export const analyzeCommand = Command.make(
         open: flags.open,
       });
     }
-    // --limit bounds the JSON document; the terminal view picks its own top entries.
     return yield* printResult(
       json ? limitReport(report, limit) : report,
       json,

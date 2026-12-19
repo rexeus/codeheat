@@ -6,7 +6,6 @@ import { standingOf } from "./judgement.js";
 
 const PARTNER = { territory: "t9", sharedChanges: 4, share: 0.2 };
 
-/** The verdict and limits of a report whose engine judged `judged` and found `leaking` among them. */
 const judgedAs = (
   judged: readonly string[],
   leaking: readonly string[] = [],
@@ -49,7 +48,6 @@ describe("standingOf", () => {
   });
 
   it("calls a territory with a partner that the verdict did not judge only not judged", () => {
-    // a report from before the verdict judged nothing
     expect(standingOf(territory(0.2), judgedAs([]))).toEqual({
       kind: "unjudged",
       reason: "not judged",

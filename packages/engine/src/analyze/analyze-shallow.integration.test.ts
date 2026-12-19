@@ -36,7 +36,6 @@ layer(NodeServices.layer)("analyze a shallow clone", (it) => {
         const complete = yield* analyze(analyzeOptionsFor(repo));
         const shallow = yield* analyze(analyzeOptionsFor({ directory: clone }));
 
-        // the clone holds the commits of 05-02 and 05-03; the older one is its boundary
         assert.strictEqual(complete.repository.shallow, false);
         assert.strictEqual(shallow.repository.shallow, true);
         assert.deepStrictEqual(

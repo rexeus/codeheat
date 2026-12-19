@@ -4,7 +4,6 @@ type Territory = Report["territories"]["nodes"][number];
 type TerritoryFit = NonNullable<Territory["fit"]>;
 type EntryPoint = Report["entryPoints"][number];
 
-/** A file with the given path; every metric can be overridden. */
 export const fileStats = (
   path: string,
   overrides: Partial<FileStats> = {},
@@ -45,7 +44,6 @@ export const coupling = (
   ...overrides,
 });
 
-/** A package module with the given path; every measure can be overridden. */
 export const moduleStats = (
   path: string,
   overrides: Partial<Module> = {},
@@ -71,7 +69,6 @@ export const moduleStats = (
   ...overrides,
 });
 
-/** The fit of a territory that contains 60 % of its changes; every measure can be overridden. */
 export const territoryFit = (
   overrides: Partial<TerritoryFit> = {},
 ): TerritoryFit => ({
@@ -90,7 +87,6 @@ export const territoryFit = (
   ...overrides,
 });
 
-/** A folder territory with the given id and path, no children and a fit; every field can be overridden. */
 export const territoryNode = (
   id: string,
   path: string,
@@ -111,7 +107,6 @@ export const territoryNode = (
   ...overrides,
 });
 
-/** A boundary entry point of the given rank; every field can be overridden. */
 export const entryPointOf = (
   rank: number,
   overrides: Partial<EntryPoint> = {},
@@ -172,7 +167,6 @@ const THRESHOLDS: Report["thresholds"] = {
   maxFileBytes: 1048576,
 };
 
-/** The design-fit lists of a report, all empty. */
 const NO_FINDINGS = {
   verdict: {
     level: "unknown",
@@ -207,7 +201,6 @@ const NO_FINDINGS = {
   entryPoints: [],
 } satisfies Partial<Report>;
 
-/** A minimal valid report around the given files, couplings, and modules; `overrides` replace any other field (`comparison` is null by default). */
 export const reportOf = (
   files: readonly FileStats[],
   couplings: readonly Coupling[] = [],

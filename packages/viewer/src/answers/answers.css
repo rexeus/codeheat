@@ -1,4 +1,3 @@
-/* The first view: the question with the verdict, four answer cards, and the one chart a card opens. */
 .icon-sprite {
   position: absolute;
   width: 0;
@@ -96,7 +95,6 @@
   color: var(--muted);
 }
 
-/* The cards: four across, two on a tablet, stacked on a phone. The open chart follows all four. */
 .answer-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -214,7 +212,6 @@
   border-top: 1px dashed var(--hairline);
 }
 
-/* Names, bars, and tags, on the cards and in the charts. */
 .tname {
   display: flex;
   min-width: 0;
@@ -309,7 +306,6 @@
   background: var(--unjudged);
 }
 
-/* Card 1: the heat strip, one segment per hot territory, the rest in one. */
 .heat-strip {
   display: flex;
   gap: 2px;
@@ -327,7 +323,6 @@
   opacity: 1;
 }
 
-/* Card 2: the strongest pair as a link, and the next pairs. */
 .pair-link {
   display: block;
 }
@@ -401,7 +396,6 @@
   background: var(--text-2);
 }
 
-/* Card 3: every judged territory as a dot at how much of its change stays inside, against the leak line. */
 .containment-strip {
   display: block;
 }
@@ -481,7 +475,6 @@
   transform: translateX(-50%);
 }
 
-/* Card 4: the top places to start. */
 .place-rows {
   display: flex;
   flex-direction: column;
@@ -518,7 +511,6 @@
   text-align: right;
 }
 
-/* The chart a card opens. */
 .answer-chart {
   min-width: 0;
   padding: 16px 20px 14px;

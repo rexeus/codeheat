@@ -14,10 +14,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 const day = (number: number): string =>
   `2026-05-${String(number).padStart(2, "0")}T12:00:00Z`;
 
-/**
- * Files that all change in the same three commits, so every pair is coupled,
- * each written with its own imports. `one.ts` and `two.ts` import nothing.
- */
 const sources = (version: number): Record<string, string> => ({
   "src/one.ts": `export type One = number;\n// ${version}\n`,
   "src/two.ts": `export const two = 2;\n// ${version}\n`,
@@ -56,7 +52,6 @@ const analyzeFixture = Effect.gen(function* () {
   });
 });
 
-/** The `imports` of the pair of `src/<a>.ts` and `src/<b>.ts`, whichever order they sort in. */
 const relationOf = (
   report: Effect.Success<typeof analyzeFixture>,
   a: string,
@@ -77,7 +72,6 @@ layer(NodeServices.layer)("analyze imports that can be told", (it) => {
 
         assert.strictEqual(report.couplings.length, 78);
         assert.strictEqual(relationOf(report, "one", "two"), "none");
-        // react is declared by a manifest, node:fs is a built-in, style.css is a tracked asset
         assert.strictEqual(relationOf(report, "dep", "one"), "none");
         assert.strictEqual(relationOf(report, "styled", "one"), "none");
       }),
@@ -99,7 +93,6 @@ layer(NodeServices.layer)("analyze imports that cannot be told", (it) => {
       Effect.gen(function* () {
         const report = yield* analyzeFixture;
 
-        // "@/util" is a tsconfig path alias, "#internal/db" a subpath import, "left-pad" declared nowhere
         assert.isNull(relationOf(report, "alias", "one"));
         assert.isNull(relationOf(report, "hash", "one"));
         assert.isNull(relationOf(report, "undeclared", "one"));
@@ -130,7 +123,6 @@ layer(NodeServices.layer)("analyze imports that cannot be told", (it) => {
       Effect.gen(function* () {
         const report = yield* analyzeFixture;
 
-        // user.ts imports a barrel with a syntax error; viaDist.ts one in dist/, which is outside the universe
         assert.isNull(relationOf(report, "user", "two"));
         assert.isNull(relationOf(report, "viaDist", "two"));
       }),

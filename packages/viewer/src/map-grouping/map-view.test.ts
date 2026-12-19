@@ -12,7 +12,6 @@ import {
   zoomedTo,
 } from "./map-view.js";
 
-// root > core > (core/src, core/lib), root > web; level 1 shows core and web, level 2 shows core/src, core/lib, and web.
 const territories: Report["territories"] = {
   recommended: 1,
   details: [

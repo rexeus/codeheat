@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { detectModules } from "./detect.js";
 
-/** The kind and path of every file's module. */
 const moduleOf = (
   files: ReadonlyArray<string>,
   packages: ReadonlyArray<string> = [],
@@ -178,11 +177,9 @@ describe("detectModules in a single-package repository", () => {
   });
 });
 
-/** `count` files `<directory>/f0.ts`, `<directory>/f1.ts`, … */
 const filesIn = (directory: string, count: number): ReadonlyArray<string> =>
   Array.from({ length: count }, (_, index) => `${directory}/f${index}.ts`);
 
-/** The distinct modules of the files, as `kind:path`. */
 const modulesOf = (
   files: ReadonlyArray<string>,
   packages: ReadonlyArray<string> = [],
@@ -310,7 +307,6 @@ describe("detectModules keeps a module that holds most of the files", () => {
   });
 });
 
-/** `inSrc` files below `src` in two directories, `outside` files in `tools`. */
 const modulesWith = (inSrc: number, outside: number) =>
   modulesOf([
     ...filesIn("src/billing", Math.ceil(inSrc / 2)),
@@ -336,7 +332,6 @@ describe("detectModules at the share that makes a module dominant", () => {
   });
 });
 
-/** A package of two directories with `inPackage` files, and a script. */
 const modulesWithPackage = (inPackage: number) =>
   modulesOf(
     [

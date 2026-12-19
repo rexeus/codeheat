@@ -39,7 +39,6 @@ const loads = (
 ): Dependencies =>
   new Map(Object.entries(entries).map(([file, to]) => [file, new Set(to)]));
 
-/** The changes named, each by the paths it touched. */
 const historyOf = (
   ...changes: ReadonlyArray<ReadonlyArray<string>>
 ): History => ({
@@ -145,7 +144,6 @@ describe("dependencyDirection ranking", () => {
   });
 
   it("ranks by how much more volatile the imported module is and the importers that changed with it, not by importing files", () => {
-    // stable: ratio 5 but no importer ever changed with volatile; steady: ratio 2.5, one importer did.
     const history = historyOf(["steady/s.ts", "volatile/y.ts"]);
 
     expect(edgesOf(dependencies, history)).toEqual([
@@ -163,7 +161,6 @@ describe("dependencyDirection ranking", () => {
       ["steady/s.ts", "volatile/y.ts"],
     );
 
-    // stable: log2(5) × log2(3) = 3.7; quiet: log2(20) × log2(2) = 4.3; steady: log2(2.5) × log2(2) = 1.3.
     expect(edgesOf(dependencies, history)).toEqual([
       "quiet -> volatile (1)",
       "stable -> volatile (2)",

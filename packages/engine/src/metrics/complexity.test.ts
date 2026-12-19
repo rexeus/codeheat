@@ -54,19 +54,16 @@ describe("measureComplexity", () => {
 
 describe("measureComplexity indent unit", () => {
   it("detects the most common indentation increase as the unit", () => {
-    // increases of 4, 4 and 2 spaces: the unit is 4, so 10 spaces are 2 levels
     const text = ["a", "    b", "        c", "          d"].join("\n");
 
     expect(measureComplexity(text).total).toBe(5);
   });
 
   it("clamps the unit to at least two spaces", () => {
-    // increases of 1 space would give a unit of 1; the unit is clamped to 2
     expect(measureComplexity("a\n b\n  c").total).toBe(1);
   });
 
   it("clamps the unit to at most eight spaces", () => {
-    // one increase of 12 spaces: the unit is clamped to 8, so 12 spaces are 1 level
     expect(measureComplexity("a\n            b").total).toBe(1);
   });
 });

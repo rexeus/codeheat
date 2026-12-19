@@ -7,7 +7,6 @@ import { familiesOf } from "./families.js";
 
 const PATHS = ["a.ts", "b.ts", "c.ts", "d.ts", "e.ts", "f.ts"];
 
-/** A change that touched the files with these ids; `size` defaults to how many they are. */
 const commit = (
   ids: ReadonlyArray<number>,
   size = ids.length,
@@ -26,13 +25,11 @@ const historyOf = (...changes: ReadonlyArray<LogicalChange>): History => ({
   mechanical: countKinds([]),
 });
 
-/** The similarity of every pair named as `"a.ts b.ts"`, in either order; 0 for any other. */
 const similarities =
   (table: Readonly<Record<string, number>>) =>
   (a: string, b: string): number =>
     table[`${a} ${b}`] ?? table[`${b} ${a}`] ?? 0;
 
-/** The pairs of `table` as links, the way the finder links files that are alike enough. */
 const linksOf = (
   table: Readonly<Record<string, number>>,
 ): ReadonlyArray<{ a: string; b: string }> =>
@@ -84,7 +81,6 @@ describe("familiesOf similarity", () => {
   });
 
   it("measures every pair of members, so a chain's ends that share little pull the minimum down", () => {
-    // a is like b and b like c, which links all three; a and c are alike by 0.1 only
     const [family] = familiesOf(
       [
         { a: "a.ts", b: "b.ts" },

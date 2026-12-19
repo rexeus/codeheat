@@ -1,16 +1,3 @@
-/*
- * Heat ramp: one orange hue, stepped in OKLCH lightness like the documented
- * sequential ramp. Light appearance runs pale to dark; dark appearance flips
- * the anchor so "little heat" recedes into the surface and "hot" glows.
- * Cohesion ramp: one violet hue on its own scale, steps 1 (least cohesive,
- * the attention end) to 6 (most cohesive, calm). It follows the same rule:
- * attention is the dark end on a light surface and the bright end on a dark
- * one; the calm end stays at least 2:1 against the surface.
- * Change ramp: diverging, cooler (blue) to warmer (orange, the heat hue) around a
- * neutral gray. The arms are lightness-matched steps of the sequential ramps, so
- * strength reads as lightness for color-blind readers; the sign is never color
- * alone: tiles, tooltip and panel print the signed number.
- */
 :root {
   color-scheme: light dark;
   --page: #f9f9f7;
@@ -587,7 +574,7 @@ button:focus-visible {
   stroke: var(--surface);
   stroke-width: 1.5;
 }
-/* Tiles without a change to show: a diagonal hatch over the neutral gray, so "new or no data" never reads as "unchanged". The pattern's id is NO_DATA_PATTERN in tiles.ts. */
+
 .tile .hatch {
   display: none;
   fill: url("#no-change-data");
@@ -827,7 +814,7 @@ button:focus-visible {
   flex: 1;
   min-width: 0;
 }
-/* A name never breaks inside a word: it ends in an ellipsis, and the folder below and the button's title carry the full path. */
+
 .file-button .path-name {
   overflow: hidden;
   font-weight: 500;

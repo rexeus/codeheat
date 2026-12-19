@@ -4,7 +4,6 @@ import type { SeriesWindow } from "../report/series.js";
 import { randomFrom } from "../testing/seeded-random.js";
 import { judgeErosion } from "./repository-erosion.js";
 
-/** How many of `changes` stay in one module when each does with `probability`. */
 const localChanges = (
   random: () => number,
   changes: number,
@@ -23,10 +22,8 @@ const window = (local: number, changes: number): SeriesWindow => ({
   propagationCost: null,
 });
 
-/** A window of the series whose share of local changes the test draws away from the rest. */
 type Odd = "first" | "last" | undefined;
 
-/** The series a simulated case draws. */
 type Shape = {
   readonly windows: number;
   readonly changesPerWindow: number;
@@ -34,11 +31,6 @@ type Shape = {
   readonly odd: Odd;
 };
 
-/**
- * `windows` windows of `changesPerWindow` changes each, whose share of local
- * changes starts at 70 % and falls by `drift` over the series, drawn by
- * chance; the `odd` window, if any, has a share of 30 % whatever the rest do.
- */
 const verdictOfSeed = (
   seed: number,
   { windows, changesPerWindow, drift, odd }: Shape,
@@ -62,7 +54,6 @@ const verdictOfSeed = (
 
 const SEEDS = 2000;
 
-/** The share of `SEEDS` cases with each verdict. */
 const verdictShares = (
   windows: number,
   changesPerWindow: number,
@@ -88,7 +79,6 @@ const verdictShares = (
   };
 };
 
-/** `windows` windows of `changes` changes whose share moves in equal steps from `from` to `to`. */
 const exactSeries = (
   windows: number,
   changes: number,
@@ -102,11 +92,9 @@ const exactSeries = (
     ),
   );
 
-/** Six windows of `changes` changes whose share falls from 80 % to 50 %. */
 const verdictOfFall = (changes: number) =>
   judgeErosion(exactSeries(6, changes, 0.8, 0.5))?.verdict;
 
-/** Seven windows of 125 changes at about 70 % local, the last one at the share `end`. */
 const withEnd = (end: number) =>
   judgeErosion(
     [0.7, 0.72, 0.68, 0.71, 0.69, 0.7, end].map((local) =>
@@ -115,7 +103,6 @@ const withEnd = (end: number) =>
   )?.verdict;
 
 describe("judgeErosion on a design whose share of local changes does not move", () => {
-  // 60 changes a year: four quarters of 15, or eight of 15 over two years
   it.each([
     ["60 changes a year over 12 months", 4, 15],
     ["160 changes a year over 12 months", 4, 40],

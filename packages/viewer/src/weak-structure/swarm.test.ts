@@ -19,7 +19,6 @@ describe("swarmOf", () => {
       { x: 52, r: 3 },
     ]);
 
-    // The dots must lie 6 + 3 + 1 apart: one step of 5 is too close, two steps clear it.
     expect(placed.map(({ y }) => y)).toEqual([0, -10, 10]);
   });
 

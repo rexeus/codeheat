@@ -1,10 +1,5 @@
-// Owns walking up the territory tree from a file's territory.
 import type { Territory } from "../report/territory.js";
 
-/**
- * For each territory id, the ids of its ancestors and itself, the root
- * included; an unknown id is only itself. Each chain is built once.
- */
 export const chainsOf = (
   nodes: ReadonlyArray<Pick<Territory, "id" | "parent">>,
 ): ((id: string) => ReadonlySet<string>) => {

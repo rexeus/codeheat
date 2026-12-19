@@ -1,5 +1,3 @@
-// Owns reading the report's findings as entry point candidates, one rule per
-// kind (see the modules of the kinds).
 import type { Clique } from "../report/clique.js";
 import type { CopyFamily } from "../report/copy-family.js";
 import type { Coupling, FileStats } from "../report/report.js";
@@ -18,30 +16,18 @@ import { judgedTerritories } from "./judged-territories.js";
 import type { EntryLimits } from "./limits.js";
 import { realAreaOfFile } from "./recommended-areas.js";
 
-/** What the entry points are read from. */
 export type EntryPointInput = {
-  /** The territories with their fit; the recommended detail is the one judged. */
   readonly territories: Territories;
   readonly files: ReadonlyArray<FileStats>;
-  /** The cliques among the territories at the recommended detail. */
   readonly cliques: ReadonlyArray<Clique>;
   readonly copyFamilies: ReadonlyArray<CopyFamily>;
-  /** The reported couplings of the window. */
   readonly couplings: ReadonlyArray<Coupling>;
   readonly unstableInterfaces: ReadonlyArray<UnstableInterface>;
-  /** Fewest counted changes at which a territory is judged (`Thresholds.minModuleCommits`). */
   readonly minChanges: number;
-  /** The coupled file pairs that cross between the territories at the recommended detail, which a boundary between two territories counts once. */
   readonly crossings: BoundaryContext["crossings"];
-  /** The gates (`Report.thresholds`). */
   readonly limits: EntryLimits;
 };
 
-/**
- * Every candidate of every kind, unranked: territories whose boundary does not
- * hold, territories whose heat is chronic, cliques of territories, copy
- * families, unstable interfaces, and hidden couplings across territories.
- */
 export const gatherCandidates = (
   input: EntryPointInput,
 ): ReadonlyArray<Candidate> => {

@@ -1,5 +1,3 @@
-// Owns the terminal view of the scaling signals: files many others import that
-// keep changing, and imports that point from stable modules to volatile ones.
 import type { Report } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -38,12 +36,6 @@ const interfaceTable = (
   ),
 ];
 
-/**
- * The "Unstable interfaces" section, with its heading and a closing blank
- * line: a table of the five files (see `Report.unstableInterfaces`) that the
- * most dependents changed along with, and a note on the columns. None when the
- * report has none.
- */
 const interfaceSection = (
   report: Report,
   style: Style,
@@ -58,12 +50,6 @@ const interfaceSection = (
         "",
       ];
 
-/**
- * The "Dependency direction" section, with its heading and a closing blank
- * line: a line for each of the three edges (see `Report.dependencyDirection`)
- * with the most importing files, and a note counting the others. None when the
- * report has none.
- */
 const directionSection = (
   report: Report,
   style: Style,
@@ -88,7 +74,6 @@ const directionSection = (
   ];
 };
 
-/** The scaling sections one after the other: unstable interfaces, then dependency direction; none for what the report lacks. */
 export const stabilitySections = (
   report: Report,
   style: Style,

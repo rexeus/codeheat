@@ -1,38 +1,19 @@
-// Owns reading the content of patches: a digest per changed file that says
-// what the file's change was and what its reverse would be, so a revert can be
-// told from a commit that only has the same line counts. Only the files asked
-// for are digested; the rest is skipped without being hashed or held.
-//
-// The input is `git log -p --no-renames --full-index --format="commit %H"`.
-// Each commit starts with a `commit <sha>` line; each file with
-// `diff --git a/<path> b/<path>`; a text file's hunks follow `@@` lines. Lines
-// inside a hunk begin with a space, `+`, `-`, or `\`, so no content can pass
-// for a structural line.
 import { LineHash } from "./hash.js";
 
-/** What one file's change was, and what undoing it would be. */
 export type FileDigest = {
   readonly forward: string;
   readonly reverse: string;
-  /**
-   * False when the digest cannot stand for the content: the file appears twice
-   * in the commit, or a changed line did not decode as text (its bytes became
-   * U+FFFD), which would make different lines equal.
-   */
   readonly comparable: boolean;
 };
 
-/** The digest of each requested file a commit changed, by path. */
 export type CommitDigests = ReadonlyMap<string, FileDigest>;
 
 type OpenFile = {
   readonly path: string;
   readonly forward: LineHash;
   readonly reverse: LineHash;
-  /** The deleted and added lines of the group being read, until context ends it. */
   deleted: Array<string>;
   added: Array<string>;
-  /** The list the last changed line went to, which a `\\ No newline` line marks. */
   last: Array<string> | undefined;
   inHunk: boolean;
   blobs: { readonly old: string; readonly new: string } | undefined;
@@ -58,7 +39,6 @@ const QUOTED_ESCAPES: ReadonlyMap<string, number> = new Map([
 ]);
 const OCTAL = /^[0-7]{1,3}/u;
 
-/** The text of a C-style quoted path (`"a/q\"z.ts"`), or undefined when it is not valid. */
 const unquote = (quoted: string): string | undefined => {
   const bytes: Array<number> = [];
   const encoder = new TextEncoder();
@@ -91,7 +71,6 @@ const unquote = (quoted: string): string | undefined => {
   }
 };
 
-/** The path of `diff --git a/X b/X`; with renames off both sides name the same file. */
 const pathOfHeader = (line: string): string | undefined => {
   const names = line.slice(FILE.length);
   if (names.startsWith('"')) {
@@ -110,7 +89,6 @@ const flushGroup = (file: OpenFile): void => {
   }
   file.forward.update("@");
   file.reverse.update("@");
-  // the reverse of a group deletes what the group added and adds what it deleted
   for (const line of file.deleted) {
     file.forward.update(`-${line}`);
   }
@@ -142,10 +120,6 @@ const finish = (file: OpenFile): FileDigest => {
   };
 };
 
-/**
- * Turns chunks of patch output into digests per commit and file. It holds
- * the state between chunks, so use one instance per log.
- */
 export class PatchDigester {
   #tail = "";
   readonly #paths: ReadonlySet<string>;
@@ -153,12 +127,10 @@ export class PatchDigester {
   #commit: Map<string, FileDigest> | undefined;
   #file: OpenFile | undefined;
 
-  /** `paths` are the only files that are digested. */
   constructor(paths: ReadonlySet<string>) {
     this.#paths = paths;
   }
 
-  /** Consumes the next piece of output. */
   push(chunk: string): void {
     const lines = (this.#tail + chunk).split("\n");
     this.#tail = lines.pop() ?? "";
@@ -167,7 +139,6 @@ export class PatchDigester {
     }
   }
 
-  /** Returns the digests of every commit read; call once after the final `push`. */
   end(): ReadonlyMap<string, CommitDigests> {
     if (this.#tail !== "") {
       this.#consume(this.#tail);
@@ -184,7 +155,6 @@ export class PatchDigester {
       return;
     }
     const digest = finish(file);
-    // a path twice in one commit (a change of type) cannot be told apart
     this.#commit.set(
       file.path,
       this.#commit.has(file.path) ? { ...digest, comparable: false } : digest,

@@ -7,7 +7,6 @@ import { Effect } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeCoupledProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat analyze --html followed by a .html file name", () => {
   it.live(
     "hints at --out and analyzes nothing when the file does not exist",

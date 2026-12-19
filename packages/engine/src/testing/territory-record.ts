@@ -1,7 +1,5 @@
-// Tests only: a territory record with every field at its neutral value.
 import type { Territory } from "../report/territory.js";
 
-/** A territory `id` of `kind` below `parent` (null for the root) that splits into `children`; everything else is neutral. */
 export const territoryRecord = (
   id: string,
   kind: Territory["kind"] = "folder",
@@ -22,7 +20,6 @@ export const territoryRecord = (
   fit: null,
 });
 
-/** A fit with no evidence at all; override what a test is about. */
 export const fitRecord = (
   overrides: Partial<NonNullable<Territory["fit"]>> = {},
 ): NonNullable<Territory["fit"]> => ({

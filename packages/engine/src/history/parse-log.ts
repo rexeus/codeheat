@@ -1,52 +1,20 @@
-// Owns reading `git log -z --raw --numstat` output, incrementally.
-//
-// The log is requested with `--format=%x01%H%x00%ct%x00%B`. Each commit then
-// arrives as NUL-terminated tokens:
-//   \u0001<sha> NUL <unix time> NUL <message> NUL [\n]<raw entries><numstat entries>
-// (git 2.52 also puts the [\n] before the next marker when `-w` emptied a diff)
-// A raw entry is `:<modes> <ids> <status>` followed by one path token, or two
-// (old and new) for a rename or copy; it tells which files the commit adds and
-// deletes.
-// A numstat entry is `<added>\t<deleted>\t<path>`. A rename entry has an
-// empty path after the counts and is followed by two more tokens, the old and
-// the new path. Binary files show `-` for counts.
-
-/** One file touched by a commit. */
 type Change = {
-  /** Path after the commit (the new path of a rename). */
   readonly path: string;
-  /** Set when the commit renamed the file. */
   readonly renamedFrom?: string;
-  /** Set when the commit deletes the file; a rename's old path is not a deletion. */
   readonly removed?: true;
-  /** Set when the commit adds the file; a rename's new path is not an addition. */
   readonly created?: true;
-  /** The object id of the content a deletion removed or an addition created. */
   readonly blob?: string;
-  /**
-   * The object ids of the file before and after the commit, from its raw
-   * entry; the side that does not exist is all zeros.
-   */
   readonly blobs?: { readonly old: string; readonly new: string };
-  /** Set when the commit changes the file's type, such as a file into a symlink. */
   readonly typeChanged?: true;
-  /** 0 for binary files. */
   readonly added: number;
   readonly deleted: number;
 };
 
 export type Commit = {
   readonly sha: string;
-  /** Commit time in seconds since the epoch. */
   readonly time: number;
-  /**
-   * Every change of the commit is a rename with similarity 100 or a mode
-   * change: no content changed. False for a commit without changes.
-   */
   readonly moveOnly: boolean;
-  /** The commit a `This reverts commit <sha>` line in the message names. */
   readonly reverts: string | undefined;
-  /** The first line of the message. */
   readonly subject: string;
   readonly changes: ReadonlyArray<Change>;
 };
@@ -70,13 +38,11 @@ type OpenCommit = {
   time: number;
   reverts: string | undefined;
   subject: string;
-  /** Raw entries seen, and how many of them changed no content. */
   entries: number;
   moves: number;
   changes: Array<Change>;
 };
 
-/** A rename that kept every byte, or a change of the mode alone (same blob on both sides). */
 const changesNoContent = (
   status: string,
   similarity: string,
@@ -88,17 +54,12 @@ const changesNoContent = (
 const lineCount = (field: string | undefined): number =>
   field === undefined || field === "-" ? 0 : Number(field);
 
-/**
- * Turns chunks of log output into commits. It holds the state between
- * chunks, so use one instance per log.
- */
 export class LogParser {
   #tail = "";
   #phase: Phase = "entry";
   #open: OpenCommit | undefined;
   #counts = { added: 0, deleted: 0 };
   #renamedFrom = "";
-  /** What the open commit adds or deletes, per path, from its raw entries. */
   #marks = new Map<
     string,
     Pick<Change, "removed" | "created" | "blob" | "blobs" | "typeChanged">
@@ -107,14 +68,12 @@ export class LogParser {
   #rawStatus = "";
   #rawBlobs = { old: "", new: "" };
 
-  /** Consumes the next piece of output and returns the commits it completed. */
   push(chunk: string): ReadonlyArray<Commit> {
     const tokens = (this.#tail + chunk).split("\0");
     this.#tail = tokens.pop() ?? "";
     return tokens.flatMap((token) => this.#consume(token));
   }
 
-  /** Returns the last commit; call once after the final `push`. */
   end(): ReadonlyArray<Commit> {
     const last = this.#tail === "" ? [] : this.#consume(this.#tail);
     this.#tail = "";
@@ -210,7 +169,6 @@ export class LogParser {
     }
   }
 
-  /** What the raw entry just read says about its file; a rename's new path carries it. */
   #markOfRawEntry() {
     const blobs = { ...this.#rawBlobs };
     if (this.#rawStatus === "D") {

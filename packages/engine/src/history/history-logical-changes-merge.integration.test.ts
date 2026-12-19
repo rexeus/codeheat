@@ -12,7 +12,6 @@ import {
 } from "../testing/logical-changes.js";
 import { makeTempRepository } from "../testing/temp-repository.js";
 
-/** A feature branch of two commits merged with a merge commit that has these paragraphs. */
 const mergeFeature = (messages: ReadonlyArray<string>) =>
   Effect.gen(function* () {
     const repo = yield* makeTempRepository;
