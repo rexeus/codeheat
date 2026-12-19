@@ -1,11 +1,8 @@
-// Reads a packed `codeheat` tarball without trusting it: what it contains and
-// what its manifest declares.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Reads one field of a JSON object without trusting its shape.
  * @param {string} json
  * @param {string} field
  * @returns {unknown}
@@ -25,11 +22,7 @@ export const fieldOf = (json, field) => {
 const readPacked = (tarball, file) =>
   execFileSync("tar", ["-xOzf", tarball, file], { encoding: "utf8" });
 
-/**
- * The packed manifest declares oxc-parser, pinned to an exact version, as its
- * only runtime dependency.
- * @param {string} packedManifest
- */
+/** @param {string} packedManifest */
 const expectPinnedParserOnly = (packedManifest) => {
   const dependencies = fieldOf(packedManifest, "dependencies");
   const found =
@@ -44,9 +37,6 @@ const expectPinnedParserOnly = (packedManifest) => {
 };
 
 /**
- * The tarball holds the bundle, the license, the readme and the manifest, and
- * nothing else; the readme links absolutely, the license matches the
- * repository's, and the manifest has the one pinned dependency.
  * @param {string} tarball
  * @param {string} repository
  */
@@ -70,8 +60,6 @@ export const expectBundledArtifact = (tarball, repository) => {
   if (required.some((file) => !files.includes(file)) || unexpected.length > 0) {
     throw new Error(`Unexpected package contents:\n${files.join("\n")}`);
   }
-  // npm resolves relative links against the package directory, where the
-  // repository's docs do not exist; the packed README must link absolutely.
   const relativeLinks = readPacked(tarball, "package/README.md").match(
     /\]\((?!https?:|#|mailto:)[^)\s]+\)/gu,
   );
@@ -80,7 +68,6 @@ export const expectBundledArtifact = (tarball, repository) => {
       `The packed README has relative links: ${relativeLinks.join(", ")}`,
     );
   }
-  // The build copies the repository LICENSE into apps/cli; the packed copy must match it.
   const license = readFileSync(join(repository, "LICENSE"), "utf8");
   if (readPacked(tarball, "package/LICENSE") !== license) {
     throw new Error("The packed LICENSE differs from the repository LICENSE.");

@@ -1,4 +1,3 @@
-// The committed sample report, decoded with the engine's schema, for renderer tests.
 import { readFileSync } from "node:fs";
 
 import { Report } from "@codeheat/engine";
@@ -9,6 +8,5 @@ const sampleUrl = new URL(
   import.meta.url,
 );
 
-/** `fixtures/report.sample.json`: 36 files, 8 couplings, 3 of them test pairs. */
 export const sampleReport = (): Report =>
   Schema.decodeUnknownSync(Report)(JSON.parse(readFileSync(sampleUrl, "utf8")));

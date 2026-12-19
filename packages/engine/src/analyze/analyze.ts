@@ -1,6 +1,3 @@
-// Owns the one entry point that turns a repository into a Report.
-// It composes inventory, history, and metrics; callers never see git or parsers.
-// New signals join here as new Report fields, not as new entry points.
 import { Effect, Path } from "effect";
 import type { FileSystem } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
@@ -32,46 +29,20 @@ import {
 } from "./windows.js";
 import type { Windows } from "./windows.js";
 
-/** Every expected failure of `analyze`. */
 export type AnalyzeError = GitError | InvalidSince | InvalidCompare;
 
 export type AnalyzeOptions = {
-  /** A directory inside the repository; git locates the work tree from here. */
   readonly cwd: string;
-  /**
-   * A directory or file, absolute or relative to `cwd`, that limits the universe to
-   * files under it. Absent, the universe is the whole repository.
-   */
   readonly scope?: string | undefined;
-  /** `<n>d`, `<n>w`, `<n>m`, `<n>y`, or an ISO date (`YYYY-MM-DD`), resolved against `Clock`. */
   readonly since: string;
-  /**
-   * `<n>d`, `<n>w`, `<n>m`, or `<n>y`: the report describes the latest window
-   * of that length, and every file and module carries how it changed against
-   * the window before it. Replaces `since`.
-   */
   readonly compare?: string | undefined;
-  /** Globs that replace the language allow-list when non-empty. */
   readonly include: ReadonlyArray<string>;
-  /** Globs removed from the universe after `include`. */
   readonly exclude: ReadonlyArray<string>;
-  /**
-   * Globs of the files that make up each module's interface; when non-empty
-   * they replace entry-point detection from `package.json` and conventions.
-   */
   readonly entry: ReadonlyArray<string>;
-  /**
-   * The languages whose imports are read to tell hidden coupling from visible,
-   * and whose exports measure module depth. A file no adapter reads leaves
-   * `Coupling.imports` null, and a module with an entry point no adapter reads
-   * has no `depth`.
-   */
   readonly adapters: ReadonlyArray<LanguageAdapter>;
-  /** Written to `Report.tool.version`. */
   readonly toolVersion: string;
 };
 
-/** The history of each window and of the series, and the time of the oldest commit; empty for a repository without commits. */
 const readTimeline = (
   windows: Windows,
   {
@@ -90,7 +61,6 @@ const readTimeline = (
     return { histories, oldestCommit };
   });
 
-/** The report's `totals`: how many of each list the report holds before any limit. */
 const totalsOf = ({
   files,
   contracts,
@@ -103,7 +73,6 @@ const totalsOf = ({
   modules: modules.length,
 });
 
-/** The report's `verdict`, judged from what the analysis measured. */
 const verdictOf = (
   {
     territories,
@@ -172,12 +141,6 @@ const analyzeRepository = (
     } satisfies Report;
   });
 
-/**
- * Analyzes the git repository containing `options.cwd`.
- *
- * The report lists every universe file and every coupling above the
- * thresholds, unlimited; output limits belong to the caller.
- */
 export const analyze = (
   options: AnalyzeOptions,
 ): Effect.Effect<

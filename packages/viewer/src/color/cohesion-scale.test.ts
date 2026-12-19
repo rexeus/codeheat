@@ -12,7 +12,6 @@ describe("cohesionStep", () => {
     expect(cohesionStep(1)).toBe(6);
   });
 
-  // Each case: cohesion, expected step; bounds are exclusive on the upper side.
   it.each([
     [0.2499, 1],
     [0.25, 2],

@@ -5,7 +5,6 @@ import { Effect, Schema } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeCopyProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat finds copy families", () => {
   it.live("lists the family in the terminal view of analyze", () =>
     Effect.gen(function* () {

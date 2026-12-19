@@ -1,4 +1,3 @@
-// Owns which territory holds each file at a detail, for grouping the map.
 import type { FileStats, Report } from "@codeheat/engine";
 
 import {
@@ -9,25 +8,17 @@ import type { Territory } from "../territories/territory-index.js";
 
 type Territories = Report["territories"];
 
-/** A territory visible at a detail with the files it holds, the report's own files only. */
 export type Group = {
   readonly territory: Territory;
   readonly files: readonly FileStats[];
 };
 
-/** The ids of the territories visible at `level`; empty for a level the report does not have. */
 export const visibleAt = (
   { details }: Territories,
   level: number,
 ): ReadonlySet<string> =>
   new Set(details.find((detail) => detail.level === level)?.ids ?? []);
 
-/**
- * The files grouped by the territory that holds them at `level`, in the
- * report's order (real territories hottest first, then test code, then
- * buckets); a territory without a listed file is left out. Each file names its
- * finest territory; this climbs to the one visible at `level`.
- */
 export const groupFilesAt = (
   territories: Territories,
   files: readonly FileStats[],
@@ -66,14 +57,12 @@ export const groupFilesAt = (
   });
 };
 
-/** One choice of detail: its level and how many real territories it shows. */
 export type DetailChoice = {
   readonly level: number;
   readonly territories: number;
   readonly recommended: boolean;
 };
 
-/** The details the report offers, coarsest first. */
 export const detailChoices = (territories: Territories): DetailChoice[] => {
   const byId = new Map(territories.nodes.map((node) => [node.id, node]));
   return territories.details.map(({ level, ids }) => ({
@@ -86,6 +75,5 @@ export const detailChoices = (territories: Territories): DetailChoice[] => {
   }));
 };
 
-/** The name a group is drawn under: the territory's path, or what a bucket or test code is. */
 export const groupName = ({ territory }: Group): string =>
   territoryName(territory);

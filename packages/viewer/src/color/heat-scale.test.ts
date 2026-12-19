@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { makeHeatScale } from "./heat-scale.js";
 
-// 100 scored files with distinct scores 0.01..1.00, plus two unscored ones.
 const scores = [
   0,
   0,
@@ -16,7 +15,6 @@ describe("makeHeatScale", () => {
     expect(heat(0)).toBe(0);
   });
 
-  // Each case: score, how many of the 100 scored files are hotter, expected step.
   it.each([
     [1, 0, 8],
     [0.99, 1, 8],

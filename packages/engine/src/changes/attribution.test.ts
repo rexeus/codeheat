@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { mergesOf } from "./attribution.js";
 
-/** Commits and their parents, listed newest first as `git log` prints them. */
 const graphOf = (...rows: ReadonlyArray<readonly [string, ...Array<string>]>) =>
   new Map(rows.map(([commit, ...parents]) => [commit, parents]));
 
-/** Pull request merges of feature branches. */
 const branches = (...merges: ReadonlyArray<string>) =>
   new Map(merges.map((merge) => [merge, "branch" as const]));
 
@@ -81,7 +79,6 @@ describe("mergesOf merges that are no pull request", () => {
   });
 
   it("still groups a pull request merged inside the branches of such a merge", () => {
-    // `git pull` merged upstream (u3, then the pull request merge pr, then u1) into the local line
     const graph = graphOf(
       ["pull", "local1", "u3"],
       ["u3", "pr"],
@@ -117,7 +114,6 @@ describe("mergesOf merges that are no pull request", () => {
 
 describe("mergesOf long-lived branches", () => {
   it("does not let a pull request take the commits its integration branch had before the fork", () => {
-    // develop (d1..d6) merged into main without a pull request; a1 forked at d2 and was merged back by pull request mi
     const graph = graphOf(
       ["m", "main1", "mi"],
       ["mi", "d6", "a1"],
@@ -137,7 +133,6 @@ describe("mergesOf long-lived branches", () => {
   });
 
   it("leaves the direct commits of a branch that merged pull requests ungrouped (gitflow)", () => {
-    // develop released by pull request M after pull requests mB and mA were merged into it; A forked before develop moved on
     const graph = graphOf(
       ["M", "base", "mA"],
       ["mA", "mB", "a1"],
@@ -172,7 +167,6 @@ describe("mergesOf integration branches", () => {
   });
 
   it("still groups a pull request merged into a branch that is itself no pull request", () => {
-    // develop released by plain merge m, with pull request A merged into it after develop had moved on
     const graph = graphOf(
       ["m", "main1", "mi"],
       ["mi", "d3", "a2"],
@@ -193,7 +187,6 @@ describe("mergesOf integration branches", () => {
 
 describe("mergesOf squash-merged pull requests", () => {
   it("leaves the direct commits of a branch ungrouped when they include a squash-merged pull request", () => {
-    // Azure DevOps: the release pull request names no branch, and the features on develop are plain squash commits
     const graph = graphOf(
       ["M", "base", "d3"],
       ["d3", "d2"],

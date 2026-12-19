@@ -33,17 +33,6 @@ const toReported = (args: ReadonlyArray<string>) =>
     Effect.catchDefect((defect) => Effect.fail(toUnexpectedError(defect))),
   );
 
-/**
- * Runs codeheat against the given arguments (without the node and script path).
- *
- * Every failure ends as a `CliReportedError` whose exit code the process
- * adopts, and as a single `codeheat: <message>` line on stderr. Only a help
- * request passes through unchanged, and it exits 0.
- *
- * Stdout stays clean on failure: the framework prints usage help through
- * `Console.log` before it fails, so the run's `Console.log` lines are held
- * back and go to stderr when the run failed, to stdout when it did not.
- */
 export const runCli = (args: ReadonlyArray<string>) =>
   Effect.gen(function* () {
     const real = yield* Console.Console;

@@ -20,7 +20,6 @@ const withModules = (
   modules: report.modules.map((module) => ({ ...module, ...change(module) })),
 });
 
-/** A depth of 10 lines per export. */
 const tied = (exports: number) => ({
   exports,
   implementationLines: exports * 10,
@@ -29,7 +28,6 @@ const tied = (exports: number) => ({
 
 describe("renderAnalysis shallowest modules", () => {
   it("lists the ranked modules with a depth, fewest lines per export first", () => {
-    // the sample measures shared 13.2895, auth 114.3333 and billing 517.5; web and cli have no entry points
     expect(shallowest(sampleReport())).toEqual([
       "lines/export  exports  lines  module",
       "       13.29       38    505  packages/shared",

@@ -1,19 +1,14 @@
-// Owns what the top-level code of a TypeScript or JavaScript file binds to the
-// modules it imports: every top-level name stands for the modules that its
-// import, initializer, or declaration refers to when it is evaluated.
 import { Predicate } from "effect";
 
 import { plainString, walk } from "./ast-nodes.js";
 import type { Node } from "./ast-nodes.js";
 import { moduleReferences } from "./typescript-references.js";
 
-/** The modules a name stands for, by name. */
 export type Bindings = Map<string, Set<string>>;
 
 export const asList = (value: unknown): ReadonlyArray<unknown> =>
   Array.isArray(value) ? (value as ReadonlyArray<unknown>) : [];
 
-/** The names a binding pattern declares: `a`, `{ a, b: c }`, `[a, ...b]`. */
 export const bindingNames = (pattern: unknown): ReadonlyArray<string> => {
   if (!Predicate.isObject(pattern)) {
     return [];
@@ -42,13 +37,11 @@ export const bindingNames = (pattern: unknown): ReadonlyArray<string> => {
   }
 };
 
-/** What a top-level statement declares, exported or not. */
 export const declarationOf = (statement: Node): Node =>
   Predicate.isObject(statement["declaration"])
     ? statement["declaration"]
     : statement;
 
-/** The variable declarators of a top-level statement. */
 export const declaratorsOf = (statement: Node): ReadonlyArray<Node> => {
   const declaration = declarationOf(statement);
   return declaration["type"] === "VariableDeclaration"
@@ -58,7 +51,6 @@ export const declaratorsOf = (statement: Node): ReadonlyArray<Node> => {
     : [];
 };
 
-/** The `import X = …` a top-level statement holds, exported or not. */
 export const importEqualsOf = (statement: Node): Node | undefined => {
   const declaration = declarationOf(statement);
   return declaration["type"] === "TSImportEqualsDeclaration"
@@ -66,7 +58,6 @@ export const importEqualsOf = (statement: Node): Node | undefined => {
     : undefined;
 };
 
-/** The leftmost name of `ns.Y.Z`. */
 const leftmostName = (reference: unknown): string | undefined => {
   let node = reference;
   while (Predicate.isObject(node) && node["type"] === "TSQualifiedName") {
@@ -77,7 +68,6 @@ const leftmostName = (reference: unknown): string | undefined => {
     : undefined;
 };
 
-/** The modules `import X = <reference>` binds X to: the required module, or those of the namespace it names. */
 const importEqualsModules = (
   reference: unknown,
   bindings: Bindings,
@@ -93,7 +83,6 @@ const importEqualsModules = (
   return [...(bindings.get(leftmostName(reference) ?? "") ?? [])];
 };
 
-/** Adds `modules` to what each of `names` stands for. */
 const bind = (
   bindings: Bindings,
   names: ReadonlyArray<string>,
@@ -110,7 +99,6 @@ const bind = (
   }
 };
 
-/** Nodes whose inside runs later, or not at the top level, so assignments in it are not the file's own. */
 const NOT_TOP_LEVEL = new Set([
   "ArrowFunctionExpression",
   "FunctionExpression",
@@ -127,7 +115,6 @@ const WRAPPERS = new Set([
   "TSSatisfiesExpression",
 ]);
 
-/** The top-level names an assignment target is rooted at: `n` in `n = …`, `n.a.b = …`, `(n as T).a = …`, and every one in `{ a, b: n.c } = …` and `[a, ...b] = …`. */
 const targetNames = (target: unknown): ReadonlyArray<string> => {
   let node = target;
   while (
@@ -164,7 +151,6 @@ const targetNames = (target: unknown): ReadonlyArray<string> => {
   }
 };
 
-/** Merges what the assignments in `statement` (not in functions or classes) give to top-level names. */
 const bindAssignments = (statement: Node, bindings: Bindings): void => {
   walk(
     statement,
@@ -181,7 +167,6 @@ const bindAssignments = (statement: Node, bindings: Bindings): void => {
   );
 };
 
-/** Binds the functions first: a function declaration is hoisted, so code above it can name it. */
 const hoistFunctions = (
   body: ReadonlyArray<Node>,
   bindings: Bindings,
@@ -198,7 +183,6 @@ const hoistFunctions = (
   }
 };
 
-/** Binds what `statement` declares: `import X = …`, variables, and classes; functions are bound before. */
 const bindStatement = (statement: Node, bindings: Bindings): void => {
   const equals = importEqualsOf(statement);
   if (equals !== undefined) {
@@ -225,14 +209,6 @@ const bindStatement = (statement: Node, bindings: Bindings): void => {
   }
 };
 
-/**
- * What the top-level `body` binds, in order, starting from `imported`, the
- * specifiers by the local names of the static imports. A name stands for the
- * modules its initializer refers to when evaluated: `const helper =
- * require("./h").helper`, `const m = await import("./m")`, `const api = { run }`,
- * plus what is assigned to it or to a member of it at the top level, also
- * inside `if`, `try`, and blocks: `Form.Item = Item`, `impl = require("./t")`.
- */
 export const topLevelBindings = (
   body: ReadonlyArray<Node>,
   imported: ReadonlyMap<string, string>,

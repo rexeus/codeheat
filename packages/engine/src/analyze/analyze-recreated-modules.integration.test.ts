@@ -11,12 +11,6 @@ import { analyze } from "./analyze.js";
 
 const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
-/**
- * packages/b's entry point x.ts changes with packages/a's a.ts in three
- * commits, is deleted, and is created again together with b.ts:
- *
- * 1-3: a.ts, x.ts (the dead file)   4: rm x.ts   5: b.ts, x.ts (new)   6: b.ts
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {
@@ -52,7 +46,6 @@ const measuredBy = (module: Module) => ({
   leakage: module.leakage,
 });
 
-// a: its three commits, all local. b: the recreation of x.ts with b.ts, and b.ts alone.
 const expectedModules = [
   {
     path: "packages/a",

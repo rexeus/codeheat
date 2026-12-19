@@ -13,11 +13,9 @@ const file = (path: string, changes = 0): TerritoryFile => ({
   test: isTestPath(path),
 });
 
-/** `count` code files directly in `folder`: `<folder>/f1.ts`, `<folder>/f2.ts`, … */
 const filesIn = (folder: string, count: number): ReadonlyArray<string> =>
   Array.from({ length: count }, (_, index) => `${folder}/f${index + 1}.ts`);
 
-/** The same change `times` times: one commit-sized change touching `paths`. */
 const changed = (
   times: number,
   ...paths: ReadonlyArray<string>
@@ -50,7 +48,6 @@ const nodeOf = (
   return node;
 };
 
-/** The paths of the nodes visible at a detail, sorted. */
 const pathsAt = (tree: TerritoryTree, level: number): ReadonlyArray<string> =>
   idsAt(tree, level)
     .map((id) => nodeOf(tree, id).path)

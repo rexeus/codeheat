@@ -39,7 +39,6 @@ describe("measureInterfaces", () => {
       ["m/src/impl.ts"],
     ]);
 
-    // implementation: commits 3 and 4; interface: commits 1 and 3; leaked: commit 3
     expect(byModule.get("m")).toStrictEqual({
       entryPoints: ["m/index.ts", "m/src/index.ts"],
       interfaceCommits: 2,
@@ -55,7 +54,6 @@ describe("measureInterfaces", () => {
       ["m/src/impl.ts"],
     ]);
 
-    // m/index.ts never changed; src/index.ts did, with impl.ts in the second commit
     expect([...leakedEntryPoints]).toStrictEqual(["m/src/index.ts"]);
   });
 

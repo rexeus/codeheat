@@ -5,7 +5,6 @@ import type { Candidate } from "./group.js";
 
 const DAY = 24 * 60 * 60;
 
-/** A commit on `day` that touched the file ids `files`. */
 const commit = (
   sha: string,
   subject: string,
@@ -20,7 +19,6 @@ const commit = (
   size: files.length,
 });
 
-/** The commit, also touching `previous` in earlier lives. */
 const withPreviousLives = (
   candidate: Candidate,
   previous: ReadonlyArray<number>,
@@ -41,7 +39,6 @@ const sequence = (count: number, subject: string, day = 0) =>
 const range = (from: number, length: number) =>
   Array.from({ length }, (_, index) => from + index);
 
-/** The kind each change of one pull request's commits, whose subjects are `subjects`, ends up with. */
 const kindsOf = (...subjects: ReadonlyArray<string>) =>
   groupChanges(
     subjects.map((subject, index) =>

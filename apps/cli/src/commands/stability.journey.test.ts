@@ -5,7 +5,6 @@ import { Effect, Schema } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeInterfaceProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat finds unstable interfaces", () => {
   it.live(
     "lists the file many others import in the terminal view of analyze",

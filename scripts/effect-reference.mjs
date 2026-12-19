@@ -9,7 +9,6 @@ export const projectRoot = resolve(
 );
 const configuredDirectory = process.env["EFFECT_REFERENCE_DIRECTORY"];
 
-/** The exact Effect release used by this repository and its source authority. */
 export const reference = {
   version: "4.0.0-rc.118",
   commit: "ad61db80efd52637e2901c5ee56b9e0fb4e8ac48",

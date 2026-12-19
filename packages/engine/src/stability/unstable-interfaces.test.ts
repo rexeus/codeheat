@@ -16,21 +16,18 @@ const MODULES: ReadonlyMap<string, ModuleRef> = new Map(
   ]),
 );
 
-/** The dependents of each file: `USERS` import the API by default. */
 const dependentsOf = (
   users: ReadonlyArray<string> = USERS,
   file = API,
 ): ReadonlyMap<string, ReadonlySet<string>> =>
   new Map([[file, new Set(users)]]);
 
-/** A change that touched the files named, by path. */
 const commit = (...files: ReadonlyArray<string>) => ({
   files: Uint32Array.from(files.map((file) => PATHS.indexOf(file))),
   size: files.length,
   subjectKind: "other" as const,
 });
 
-/** A history in which each path has the logical changes given and, unless `revisions` says otherwise, as many changes. */
 const historyOf = (
   changes: Readonly<Record<string, number>>,
   touched: ReadonlyArray<ReturnType<typeof commit>> = [],

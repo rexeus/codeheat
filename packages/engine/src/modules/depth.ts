@@ -1,6 +1,3 @@
-// Owns module depth: how many lines of implementation sit behind each symbol
-// a module exports. It reads the code as it is now, so it is measured once,
-// whatever the windows.
 import { Effect } from "effect";
 import type { FileSystem, Path } from "effect";
 
@@ -15,24 +12,18 @@ import { isConfigFile } from "./entry-points.js";
 import { countExportedNames } from "./exported-symbols.js";
 import { isTestPath } from "./test-path.js";
 
-/** Modules read at once; each reads one file at a time. */
 const MODULE_CONCURRENCY = 16;
 
 type ModuleDepth = NonNullable<Module["depth"]>;
 
 type DepthOptions = {
-  /** Absolute path of the work tree root. */
   readonly root: string;
-  /** The languages whose exports can be listed; modules in any other have no depth. */
   readonly adapters: ReadonlyArray<LanguageAdapter>;
   readonly files: ReadonlyArray<InventoryFile>;
-  /** The module of every universe file. */
   readonly modules: ReadonlyMap<string, ModuleRef>;
-  /** The entry points of every module (see `findEntryPoints`). */
   readonly entryPoints: ReadonlyMap<string, ReadonlyArray<string>>;
 };
 
-/** Lines of the files of each module that are neither entry points, test code, nor tool configuration. */
 const implementationLinesByModule = ({
   files,
   modules,
@@ -66,13 +57,6 @@ const depthOf = (
         linesPerExport: roundReported(implementationLines / exports),
       };
 
-/**
- * The depth of every module that has one, keyed by module path: its exported
- * symbols (see `countExportedNames`) against the lines of its
- * implementation. A module is absent when it has no entry points, an entry
- * point no adapter reads, no implementation lines (nothing to read for it), or
- * symbols that cannot be counted exactly.
- */
 export const measureDepths = (
   options: DepthOptions,
 ): Effect.Effect<
@@ -118,7 +102,6 @@ export const measureDepths = (
     );
   });
 
-/** `modules` with the depth measured for each, in the same order. */
 export const withDepths = (
   modules: ReadonlyArray<Module>,
   depths: ReadonlyMap<string, ModuleDepth>,

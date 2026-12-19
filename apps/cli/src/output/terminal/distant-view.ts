@@ -1,5 +1,3 @@
-// Owns the terminal view of where change crosses the design: file pairs that
-// change together far apart, and modules that change together as a group.
 import type { Coupling, FileStats, Report } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -34,13 +32,6 @@ const distantTable = (report: Report, style: Style): ReadonlyArray<string> =>
     style,
   );
 
-/**
- * The "Distant coupling" section, with its heading and a closing blank line: a
- * table of the five best ranked distant couplings (see
- * `Report.distantCouplings`), hidden couplings marked as such. The heading says
- * what distant means: other modules, or `thresholds.minLocalDistance`
- * directories apart within one. None when the report has no distant coupling.
- */
 export const distantSection = (
   report: Report,
   style: Style,
@@ -55,13 +46,6 @@ export const distantSection = (
         "",
       ];
 
-/**
- * The "Change together" section, with its heading and a closing blank line:
- * one line per clique (see `Report.cliques`), at most three, the members
- * joined by `+` and followed by the clique's reason, and a note counting the
- * cliques left out, and a note when the search for cliques was cut short
- * (`Report.cliquesPartial`). None when the report has neither.
- */
 export const cliqueSection = (
   report: Report,
   style: Style,
@@ -89,7 +73,6 @@ export const cliqueSection = (
   ];
 };
 
-/** The five strongest couplings that are neither test pairs nor pairs of two contract files, with the co-change probability in both directions. */
 export const couplingLines = (
   couplings: ReadonlyArray<Coupling>,
   files: ReadonlyArray<FileStats>,

@@ -1,7 +1,3 @@
-// Proves the packed `codeheat` package works the way `npx codeheat` will run it:
-// one bundled file whose only runtime dependency is the pinned oxc-parser,
-// installable with npm and pnpm, loading that parser, and able to analyze a
-// real git repository. Run after `pnpm --filter codeheat build`.
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -44,7 +40,6 @@ const run = (command, args, cwd = repository) => {
   }
 };
 
-/** Packs the CLI and returns the tarball path. */
 const pack = () => {
   const destination = join(temporary, "pack");
   mkdirSync(destination);
@@ -64,7 +59,6 @@ const pack = () => {
   return join(destination, tarballs[0]);
 };
 
-/** A tiny repository with two files that always change together and never import each other, and an `index.ts` that makes the one module export a single name over four lines of implementation. */
 const makeRepository = () => {
   const root = join(temporary, "repository");
   mkdirSync(root);
@@ -128,13 +122,11 @@ const expectWorkingInstall = (applicationRoot, installer, repositoryRoot) => {
       `codeheat from ${installer} did not analyze the repository:\n${analysis.stdout}${analysis.stderr}`,
     );
   }
-  // `none` instead of null proves that the installed package loaded oxc-parser and parsed both files.
   if (fieldOf(JSON.stringify(couplings[0]), "imports") !== "none") {
     throw new Error(
       `codeheat from ${installer} could not read imports; is oxc-parser installed with its native binding?\n${analysis.stderr}`,
     );
   }
-  // The same parser reads the exports behind the module's depth.
   const modules = fieldOf(json, "modules");
   const depth = Array.isArray(modules)
     ? JSON.stringify(fieldOf(JSON.stringify(modules[0]), "depth"))
@@ -147,9 +139,6 @@ const expectWorkingInstall = (applicationRoot, installer, repositoryRoot) => {
 };
 
 /**
- * Without the parser's native binding (`npm install --omit=optional`), codeheat
- * still analyzes: it exits 0, says once on stderr that the parser is
- * unavailable, and reports `imports: null` and `depth: null` on every module.
  * @param {string} applicationRoot
  * @param {string} repositoryRoot
  */
@@ -227,7 +216,6 @@ try {
   run(pnpm, ["add", "--ignore-scripts", tarball], pnpmApplication);
   expectWorkingInstall(pnpmApplication, "pnpm", repositoryRoot);
 
-  // npm (and therefore npx) resolves dependencies differently from pnpm.
   const npmApplication = installWithNpm("application-npm", [], tarball);
   if (existsSync(join(npmApplication, "node_modules", "effect"))) {
     throw new Error("npm installed effect; the bundle must not need it.");

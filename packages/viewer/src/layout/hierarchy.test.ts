@@ -144,7 +144,6 @@ describe("buildTree above 8,000 files", () => {
 
 describe("buildTree aggregates in a comparison", () => {
   it("carries the largest rise and drop among the merged files that were active before", () => {
-    // index 5 is new: its change is its whole score, so it must not count
     const trends = new Map([
       [3, { scoreDelta: -0.3, newlyActive: false }],
       [4, { scoreDelta: 0.05, newlyActive: false }],

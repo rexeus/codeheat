@@ -1,5 +1,3 @@
-// Owns the part of an analysis that reads files beyond the history: the latest
-// window's couplings with their import relations, and what is derived from them.
 import { Effect } from "effect";
 
 import type { LanguageAdapter } from "../code/language-adapter.js";
@@ -14,11 +12,6 @@ import { coupleHistory, measureWindows } from "./measure.js";
 import type { Universe } from "./measure.js";
 import type { WindowHistories } from "./windows.js";
 
-/**
- * Measures the windows; the latest window's couplings come with their import
- * relations. Imports are read among the code files: a contract is an asset to
- * the code that loads it, and its own coupling's relation is unknown.
- */
 export const measureLinked = (
   adapters: ReadonlyArray<LanguageAdapter>,
   place: { readonly root: string; readonly scope: string },

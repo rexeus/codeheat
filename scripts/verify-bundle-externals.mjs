@@ -1,10 +1,7 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 
-/**
- * Node built-in module names, with and without the `node:` prefix.
- * @type {Set<string>}
- */
+/** @type {Set<string>} */
 const NODE_BUILTINS = new Set([
   "assert",
   "assert/strict",
@@ -63,11 +60,7 @@ const NODE_BUILTINS = new Set([
   "zlib",
 ]);
 
-/**
- * Packages the bundle may import besides Node built-ins: the runtime
- * dependencies of the `codeheat` package, which is loaded lazily.
- * @type {Set<string>}
- */
+/** @type {Set<string>} */
 const ALLOWED_PACKAGES = new Set(["oxc-parser"]);
 
 /** @type {ReadonlyArray<RegExp>} */
@@ -80,7 +73,6 @@ const SPECIFIER_PATTERNS = [
 ];
 
 /**
- * Extracts every module specifier an emitted bundle imports.
  * @param {string} source
  * @returns {string[]}
  */
@@ -99,12 +91,6 @@ const extractSpecifiers = (source) => {
 };
 
 /**
- * A single-file deployable may only reach for Node built-ins and the
- * package's declared runtime dependencies.
- *
- * Relative, absolute, `file:`, and `data:` specifiers are rejected too: a
- * self-contained artifact must not silently depend on a sibling chunk, a
- * workspace path, or an installed package.
  * @param {string} specifier
  * @returns {boolean}
  */

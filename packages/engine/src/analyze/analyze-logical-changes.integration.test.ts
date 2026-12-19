@@ -115,7 +115,6 @@ layer(NodeServices.layer)(
             "a.ts": lines(3, "a"),
             "b.ts": lines(3, "b"),
           });
-          // pull request 1: three commits of a.ts, one of them also of b.ts
           yield* repo.commit(
             "2026-03-01T10:00:00Z",
             { "a.ts": lines(4, "a") },

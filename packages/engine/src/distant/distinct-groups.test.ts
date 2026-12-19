@@ -10,10 +10,8 @@ const group = (modules: string, sharedCommits: number) => ({
 const names = (groups: ReadonlyArray<{ modules: ReadonlyArray<string> }>) =>
   groups.map(({ modules }) => modules.join(" "));
 
-/** Every pair of modules is linked. */
 const allLinked = () => true;
 
-/** The pairs named as `"a b"` are not linked, any other pair is. */
 const unlinked =
   (...pairs: ReadonlyArray<string>) =>
   (a: string, b: string): boolean =>
@@ -104,7 +102,6 @@ describe("distinctGroups distinct units", () => {
   });
 
   it("judges a variant against the groups kept, not against dropped ones", () => {
-    // b c d is a variant of a b c (dropped); c d e shares only one member with a b c.
     expect(
       names(
         distinctGroups(

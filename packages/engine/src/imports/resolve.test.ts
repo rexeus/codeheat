@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { createResolver } from "./resolve.js";
 import type { WorkspacePackage } from "./resolve.js";
 
-/** The files a specifier resolves to, in a repository whose tracked files are all in the universe. */
 const resolverFor = (
   files: ReadonlyArray<string>,
   packages: Record<string, WorkspacePackage> = {},

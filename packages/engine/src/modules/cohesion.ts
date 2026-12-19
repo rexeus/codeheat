@@ -1,6 +1,3 @@
-// Owns how self-contained each module's changes are: counted commits that
-// stay inside it, and which other modules the rest pull in. It assembles the
-// module records, adding the interface churn measured next to it.
 import { Order } from "effect";
 
 import type { History } from "../history/history.js";
@@ -17,10 +14,6 @@ const MIN_MODULE_COMMITS_FLOOR = 5;
 const MIN_MODULE_COMMITS_SHARE = 0.01;
 const MAX_PARTNERS = 5;
 
-/**
- * Fewest counted commits a module needs to be ranked by its cohesion: 1% of
- * the `couplingCommits`, at least 5, so the floor grows with the window.
- */
 export const minModuleCommitsFor = (couplingCommits: number): number =>
   Math.max(
     MIN_MODULE_COMMITS_FLOOR,
@@ -33,11 +26,9 @@ type Tally = {
   testFiles: number;
   commits: number;
   localCommits: number;
-  /** Shared commits per other module path. */
   readonly shared: Map<string, number>;
 };
 
-/** Ranked modules first, then the other measured ones, then those without commits. */
 const groupOf = (module: Module, minModuleCommits: number): number => {
   if (module.cohesion === null) {
     return 2;
@@ -75,7 +66,6 @@ const tallyFiles = (
   return tallies;
 };
 
-/** Credits one change, given the distinct modules it touched, to each of them. */
 const countCommit = (
   touched: ReadonlySet<string>,
   tallies: ReadonlyMap<string, Tally>,
@@ -133,18 +123,6 @@ const toModule = (
   };
 };
 
-/**
- * Measures every module over the counted commits (see `countedChanges`) of
- * `history`; `homes` maps every code file to its module and every contract
- * file to the module it lives in (a contract counts as a touch of its
- * module, never for its size), and
- * `interfaces` maps every module path to its measured interface churn (see
- * `measureInterfaces`; a module missing there has none).
- *
- * A module's cohesion is the share of its commits that touched no other
- * module. The order is the one documented on `Report.modules`; a module is
- * ranked when it has at least `minModuleCommits` commits and is not test-only.
- */
 export const measureModules = (
   history: Pick<History, "changes" | "paths">,
   homes: ModuleHomes,

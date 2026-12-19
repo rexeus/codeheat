@@ -7,7 +7,6 @@ import { makeTempRepository } from "../testing/temp-repository.js";
 import { Git } from "./git.js";
 import { readHead, readOldestCommitTime } from "./repository.js";
 
-/** A repository whose commits are signed with a fresh ssh key and whose `log` prints each signature's verification. */
 const makeSignedRepository = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -43,7 +42,6 @@ layer(NodeServices.layer)("readHead of signed commits", (it) => {
         yield* repo.commit("2026-03-01T12:00:00Z", { "a.txt": "a\n" });
         yield* repo.commit("2026-04-02T08:30:00Z", { "a.txt": "b\n" });
         const expected = (yield* repo.git("rev-parse", "HEAD")).trim();
-        // the setting is in effect: plain `log` leads with the verification, not the commit
         const plain = yield* repo.git("log", "-1", "--format=%H");
         assert.notStrictEqual(plain.split("\n")[0], expected);
 

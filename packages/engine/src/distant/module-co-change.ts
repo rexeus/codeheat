@@ -1,5 +1,3 @@
-// Owns how often ranked modules change together: the shared
-// changes of every pair, and the coupling matrix data derived from them.
 import { Order } from "effect";
 
 import { MIN_SHARED_COMMITS } from "../coupling/coupling.js";
@@ -7,24 +5,13 @@ import type { ModuleCoupling } from "../report/module-coupling.js";
 import type { Module } from "../report/module.js";
 import { roundReported } from "../report/precision.js";
 
-/** The report keeps this many module couplings, those with the largest share first. */
 const MAX_MODULE_COUPLINGS = 200;
 
-/** The counted changes of the ranked modules and those they share. */
 export type ModuleCoChange = {
-  /** Counted changes per ranked module path. */
   readonly commits: ReadonlyMap<string, number>;
-  /** Commits that touched both modules, nested as `lower path -> higher path -> count`; pairs that never met are absent. */
   readonly shared: ReadonlyMap<string, ReadonlyMap<string, number>>;
 };
 
-/**
- * Counts, over `touched` (the modules each counted change touched, see
- * `touchedModules`), the changes every pair of ranked modules shares. A module
- * is ranked when it has at least `minModuleCommits` counted changes and is not
- * test-only; the others stay out, since a handful of changes makes any share
- * meaningless and tests would couple to everything.
- */
 export const moduleCoChange = (
   touched: ReadonlyArray<ReadonlySet<string>>,
   modules: ReadonlyArray<Pick<Module, "path" | "commits" | "testOnly">>,
@@ -53,7 +40,6 @@ export const moduleCoChange = (
   return { commits, shared };
 };
 
-/** The share of the smaller module's changes that touched both; 0 for a module that is not ranked. */
 export const sharedShare = (
   { commits, shared }: ModuleCoChange,
   a: string,
@@ -71,11 +57,6 @@ const byShare = (a: ModuleCoupling, b: ModuleCoupling): number =>
   Order.String(a.a, b.a) ||
   Order.String(a.b, b.b);
 
-/**
- * The module pairs that share at least `MIN_SHARED_COMMITS` commits, the
- * `MAX_MODULE_COUPLINGS` with the largest share first (then shared changes,
- * then path). Every entry has its paths in sorted order.
- */
 export const moduleCouplings = (
   coChange: ModuleCoChange,
 ): ReadonlyArray<ModuleCoupling> =>

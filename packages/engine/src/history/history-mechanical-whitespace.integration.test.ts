@@ -7,7 +7,6 @@ import { readHistory } from "../testing/history.js";
 import { makeTempRepository } from "../testing/temp-repository.js";
 import type { TempRepository } from "../testing/temp-repository.js";
 
-/** Ten distinct lines at one indentation. */
 const body = (indent: string) =>
   Array.from(
     { length: 10 },

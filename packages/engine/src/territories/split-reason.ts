@@ -1,26 +1,15 @@
-// Owns the one line that says why a territory splits: what changed in the
-// evidence, in words for someone who has never seen the repository.
-
 import { TOO_BIG_SHARE } from "./part.js";
 
-/** What the decision to split looked at. */
 export type Why = {
   readonly kind: "first-cut" | "independent" | "bucket" | "size";
-  /** The directory the parts sit in; names are shown relative to it. */
   readonly base: string;
-  /** Files in the territory, and in the whole universe. */
   readonly files: number;
   readonly total: number;
-  /** Changes that touched the territory, and the fewest at which they say something. */
   readonly changes: number;
   readonly minChanges: number;
-  /** Share of those changes that stayed inside one part; undefined without changes. */
   readonly share: number | undefined;
-  /** The two parts with the most changes, when the split is by independence. */
   readonly busiest: ReadonlyArray<string>;
-  /** Parts shown one by one, of a bucket. */
   readonly parts: number;
-  /** Folders that stay together, as each group's directories. */
   readonly together: ReadonlyArray<ReadonlyArray<string>>;
 };
 
@@ -73,7 +62,6 @@ const mainReason = (why: Why): string => {
     : sizeReason(why);
 };
 
-/** The reason a territory splits, with the folders that stay together named at the end. */
 export const reasonOf = (why: Why): string => {
   const together = why.together
     .slice(0, 2)

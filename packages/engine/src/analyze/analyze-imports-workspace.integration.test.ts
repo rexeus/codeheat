@@ -14,11 +14,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 const day = (number: number): string =>
   `2026-05-${String(number).padStart(2, "0")}T12:00:00Z`;
 
-/**
- * Commits `manifests` with `files(0)`, then `files(1..3)` in the window, so
- * every pair of files shares 3 commits; returns the `imports` of the pair
- * `a`, `b` as the report states it.
- */
 const importsOfPair = (
   manifests: Readonly<Record<string, string>>,
   files: (version: number) => Record<string, string>,

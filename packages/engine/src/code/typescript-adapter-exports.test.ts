@@ -184,7 +184,6 @@ describe("typescript adapter exports of odd input", () => {
   });
 });
 
-/** Counts how often the AST is read; the parser builds it on first access. */
 const astReads = (source: string): number => {
   let reads = 0;
   const counting = typescriptAdapter((file, text, options) => {

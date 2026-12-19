@@ -1,5 +1,3 @@
-// Owns the "Biggest changes" part of the terminal view: what warmed up and which
-// modules moved in cohesion between the previous window and the latest one.
 import type { FileStats, Report } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -21,12 +19,6 @@ const pointChange = (delta: number): string => {
   return `${signed(String(points), points)} pts`;
 };
 
-/**
- * The source files whose score rose most. Files without revisions in the
- * previous window are not warming but new (see `newlyActiveFiles`), and a test
- * file moving says little about the code. The report lists files by rank, so
- * ties keep rank order.
- */
 const warmingFiles = (files: ReadonlyArray<FileStats>) =>
   files
     .flatMap((file) =>
@@ -40,13 +32,11 @@ const warmingFiles = (files: ReadonlyArray<FileStats>) =>
     .toSorted((a, b) => b.trend.scoreDelta - a.trend.scoreDelta)
     .slice(0, TOP_FILES);
 
-/** The highest-ranked source files that had no revision in the previous window. */
 const newlyActiveFiles = (files: ReadonlyArray<FileStats>) =>
   files
     .filter((file) => file.trend?.newlyActive === true && !file.test)
     .slice(0, TOP_NEWLY_ACTIVE);
 
-/** The modules whose cohesion moved most in either direction, among the ranked ones (enough commits, not test-only). */
 const movingModules = (report: Report) =>
   report.modules
     .flatMap((module) =>
@@ -125,11 +115,9 @@ const moduleLines = (report: Report, style: Style) => {
 const TRUNCATED_NOTE =
   "Note: the previous window reaches back past the oldest commit of this repository (or of its shallow clone), so it covers less history than the latest one.";
 
-/** What a window without real changes holds: nothing, or only mechanical commits. */
 const emptyWindow = (commits: number): string =>
   commits === 0 ? "has no commits" : "has only mechanical commits";
 
-/** Why there is nothing to compare, or `undefined` when both windows have real changes. */
 const noDataReason = ({ comparison, window }: Report): string | undefined => {
   if (comparison?.previousRealCommits === 0) {
     return `No comparison data: the previous window ${emptyWindow(comparison.previousCommits)}.`;
@@ -139,14 +127,6 @@ const noDataReason = ({ comparison, window }: Report): string | undefined => {
     : undefined;
 };
 
-/**
- * The lines of the "Biggest changes" section: the five source files active in
- * both windows that got hotter most, the three highest-ranked source files that
- * became active, and the five modules whose cohesion moved most, each against
- * the previous window. A window without commits has nothing to compare, which
- * the section says instead of listing nothing; a previous window cut off at the
- * start of the history carries a note. Empty without `report.comparison`.
- */
 export const changeLines = (
   report: Report,
   style: Style,

@@ -16,10 +16,6 @@ const day = (number: number): string =>
 
 const manifest = JSON.stringify({ name: "package" });
 
-/**
- * Three packages whose files change together in five commits: `app` imports
- * `core`, `compiler` imports nothing, and `core` has a test.
- */
 const analyzeThreePackages = Effect.gen(function* () {
   yield* setNow;
   const repo = yield* makeTempRepository;

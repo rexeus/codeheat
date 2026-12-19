@@ -14,7 +14,6 @@ import {
 const A = "packages/compiler/src/template/a.ts";
 const B = "packages/core/src/render3/b.ts";
 
-/** Every sentence the words build around paths, with the paths they were given. */
 const SENTENCES: ReadonlyArray<readonly [string, string]> = [
   ["boundary move", boundaryMove(A, B)],
   ["boundary pair move", boundaryPairMove(A, B)],
@@ -27,7 +26,6 @@ const SENTENCES: ReadonlyArray<readonly [string, string]> = [
   ["coupling move", couplingMove(A, B)],
 ];
 
-/** The text after the label that a reader may capitalize ("Move a boundary: …" gives the "…"). */
 const afterLabel = (sentence: string): string =>
   sentence.includes(": ")
     ? sentence.slice(sentence.indexOf(": ") + 2)

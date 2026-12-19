@@ -14,10 +14,6 @@ const directoryModules = (
     ]),
   );
 
-/**
- * Measures `commits` (lists of file paths) over code files assigned to modules
- * by `moduleOf` and contract files housed in modules by `contractOf`.
- */
 const measure = (
   moduleOf: Readonly<Record<string, string>>,
   commits: ReadonlyArray<ReadonlyArray<string>>,
@@ -70,7 +66,6 @@ describe("measureModules order", () => {
 
     const modules = measure(moduleOf, commits, 3);
 
-    // a is the only ranked module although b is less cohesive; c and t tie on cohesion and commits
     expect(modules.map(({ path, cohesion }) => [path, cohesion])).toStrictEqual(
       [
         ["a", 0.3333],

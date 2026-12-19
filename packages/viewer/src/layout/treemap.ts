@@ -15,11 +15,9 @@ export type PlacedGroup = {
   readonly name: string;
   readonly depth: number;
   readonly rect: Rect;
-  /** Whether the group reserves a header strip for its name. */
   readonly labelled: boolean;
 };
 
-/** Leaves and groups in paint order: parents before their children. */
 export type TreemapLayout = {
   readonly leaves: readonly PlacedLeaf[];
   readonly groups: readonly PlacedGroup[];
@@ -27,14 +25,11 @@ export type TreemapLayout = {
 
 export type Size = { readonly width: number; readonly height: number };
 
-/** Height of the strip a labelled group reserves for its name. */
 export const GROUP_HEADER_HEIGHT = 16;
 const TILE_GAP = 1;
 const GROUP_PADDING = 2;
-/** Groups smaller than this area (px²) skip the header: no name would fit. */
 const MIN_LABELLED_GROUP_AREA = 4000;
 
-/** Tile area is lines of code; an empty file still gets a sliver to click. */
 const leafValue = (node: TreeNode): number => {
   if (node.kind === "directory") {
     return 0;
@@ -42,10 +37,6 @@ const leafValue = (node: TreeNode): number => {
   return Math.max(node.kind === "file" ? node.file.loc : node.loc, 1);
 };
 
-/**
- * Squarified layout of `root` into `size`. Tile area is proportional to lines
- * of code; groups keep their children inside their own rectangle.
- */
 export const layoutTreemap = (
   root: DirectoryNode,
   { width, height }: Size,

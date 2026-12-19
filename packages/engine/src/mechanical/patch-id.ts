@@ -1,11 +1,8 @@
-// Owns reading patch ids: the hash `git patch-id --stable` gives a patch, equal
-// for the same change applied twice (a cherry-pick, a backport).
 import { Effect } from "effect";
 
 import type { GitError } from "../git/git-errors.js";
 import { Git } from "../git/git.js";
 
-/** Commits per `git log -p`, so one batch of patches stays small in memory. */
 const BATCH_SIZE = 64;
 
 const batchesOf = (
@@ -15,11 +12,6 @@ const batchesOf = (
     shas.slice(index * BATCH_SIZE, (index + 1) * BATCH_SIZE),
   );
 
-/**
- * The patch id of each of `shas`, by sha; a commit without a diff has none.
- * Patches are read with the same options for every commit, so a user's diff
- * configuration shifts all ids alike and equality survives it.
- */
 export const readPatchIds = (
   shas: ReadonlyArray<string>,
 ): Effect.Effect<ReadonlyMap<string, string>, GitError, Git> =>

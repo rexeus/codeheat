@@ -15,21 +15,13 @@ import type { Grouping, MapTree, MapView } from "./map-view.js";
 import { detailChoices, groupName } from "./territory-groups.js";
 import { returnFocusTo, zoomOrigin } from "./zoom-focus.js";
 
-/** What the rest of the page asks of the map's grouping. */
 export type MapGrouping = {
-  /** The tree the treemap draws now. */
   readonly tree: () => DirectoryNode;
-  /** Groups by territory and fills the map with the territory `id`; focus moves to the bar above the map. */
   readonly showTerritory: (id: string) => void;
-  /** The files the filter counts against: those of the zoomed territory, else all, with the territory's name when zoomed. */
   readonly scope: () => {
     readonly files: readonly FileStats[];
     readonly territory: string | null;
   };
-  /**
-   * Zooms out when `path` is not in the zoomed territory, so that its tile is
-   * there to select; returns whether the tree changed.
-   */
   readonly reveal: (path: string) => boolean;
 };
 
@@ -45,7 +37,6 @@ const optionLabel = ({
 }: ReturnType<typeof detailChoices>[number]): string =>
   `${level} · ${formatCount(territories)} ${territories === 1 ? "territory" : "territories"}${recommended ? " (recommended)" : ""}`;
 
-/** What the bar above the map says while it shows one territory, and the way out. */
 const zoomBar = ({ zoomed }: MapTree, zoomOut: () => void): HTMLElement[] => {
   if (zoomed === null) {
     return [];
@@ -66,7 +57,6 @@ const zoomBar = ({ zoomed }: MapTree, zoomOut: () => void): HTMLElement[] => {
   ];
 };
 
-/** The control that has focus now, unless focus is on the page itself. */
 const focusedControl = (): HTMLElement | null => {
   const active = document.activeElement;
   return zoomOrigin(
@@ -75,7 +65,6 @@ const focusedControl = (): HTMLElement | null => {
   );
 };
 
-/** The elements of the grouping controls the page template provides. */
 const findControls = () => ({
   app: byId("app", HTMLElement),
   switcher: byId("grouping-switch", HTMLFieldSetElement),
@@ -95,7 +84,6 @@ const detailOptions = (
     return option;
   });
 
-/** Makes the controls and the bar above the map say what `view` and `current` show. */
 const showView = (
   { app, switcher, picker, select, bar }: Controls,
   view: MapView,
@@ -113,12 +101,6 @@ const showView = (
   bar.replaceChildren(...content);
 };
 
-/**
- * Wires the map's grouping controls (by territory or by folder, the detail of
- * the territories, and the way out of a zoom) to the tree the treemap draws.
- * `onChange` runs after every change, when the treemap must draw again. A
- * report without territories is grouped by folder and shows no controls.
- */
 export const mountMapGrouping = (
   report: Report,
   keep: ReadonlySet<string>,
@@ -131,7 +113,6 @@ export const mountMapGrouping = (
   let current = treeOf(view, territories, files, keep);
   let origin: HTMLElement | null = null;
 
-  /** Zooms out by the bar's button, and returns focus to the control that zoomed in. */
   const leaveZoom = (): void => {
     apply(zoomedOut(view));
     const fallback =

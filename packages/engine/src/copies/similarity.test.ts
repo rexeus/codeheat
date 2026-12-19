@@ -33,7 +33,6 @@ describe("shinglesOf", () => {
   });
 
   it("shares the runs two word lists have in common", () => {
-    // {abcde, bcdef} and {bcdef, cdefg}: one shared of three distinct
     expect(
       jaccard(
         shinglesOf(words("a b c d e f")),
@@ -49,7 +48,6 @@ describe("jaccard", () => {
   });
 
   it("is the shared share of the union", () => {
-    // 2 shared of 6 distinct
     expect(jaccard(new Set([1, 2, 3, 4]), new Set([3, 4, 5, 6]))).toBeCloseTo(
       1 / 3,
       10,

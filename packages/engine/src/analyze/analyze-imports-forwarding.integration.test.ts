@@ -14,11 +14,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 const day = (number: number): string =>
   `2026-05-${String(number).padStart(2, "0")}T12:00:00Z`;
 
-/**
- * Files that all change in the same three commits. Three barrels hand on what
- * they import without `export … from`; a consumer of each imports only the barrel.
- * `other.ts` is imported by nobody and imports nothing.
- */
 const sources = (version: number): Record<string, string> => ({
   "src/ui/Button.ts": `export const Button = 1;\n// ${version}\n`,
   "src/ui/index.ts": `import Button from "./Button";\nexport default Button;\n// ${version}\n`,
@@ -62,7 +57,6 @@ layer(NodeServices.layer)(
         Effect.gen(function* () {
           const report = yield* analyzeFixture;
 
-          // consumer1.ts imports ui/index.ts, which imports Button.ts and exports it
           assert.strictEqual(
             relationOf(report, "src/consumer1.ts", "src/ui/Button.ts"),
             "a→b",

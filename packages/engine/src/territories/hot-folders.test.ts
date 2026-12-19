@@ -5,7 +5,6 @@ import { MIN_VISIBLE_HEAT } from "./part.js";
 import { recommendedOf } from "./recommend.js";
 import type { Shown } from "./recommend.js";
 
-/** A code file whose heat is `heat`: one change over `heat` weighted lines. */
 const heated = (path: string, heat: number) => ({
   path,
   loc: heat - 5,
@@ -14,10 +13,6 @@ const heated = (path: string, heat: number) => ({
   test: false,
 });
 
-/**
- * Two folders of three files at 1650 of heat each, and a folder of two files
- * with `small` heat in all.
- */
 const treeWith = (small: readonly [number, number]) =>
   buildTerritories({
     files: [
@@ -39,7 +34,6 @@ const kindsAt = (tree: ReturnType<typeof treeWith>) =>
 
 describe("a folder of fewer than three files", () => {
   it("is a territory of its own at 1% of all heat", () => {
-    // 100 of 10000
     expect(MIN_VISIBLE_HEAT).toBe(0.01);
     expect(kindsAt(treeWith([50, 50]))).toStrictEqual([
       ["a", "folder"],
@@ -49,7 +43,6 @@ describe("a folder of fewer than three files", () => {
   });
 
   it("stays loose just below 1% of all heat", () => {
-    // 99 of 9999
     expect(kindsAt(treeWith([49, 50]))).toStrictEqual([
       ["a", "folder"],
       ["b", "folder"],
@@ -72,7 +65,6 @@ const bucket = (hidden: number): Shown => ({
   hidden,
 });
 
-/** The coarse detail hides nothing; the finer one has a bucket holding a folder of `hidden` beside a territory of 0.005. */
 const recommended = (hidden: number) =>
   recommendedOf([
     [territory(0.5), territory(0.5)],

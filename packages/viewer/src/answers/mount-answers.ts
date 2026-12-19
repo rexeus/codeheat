@@ -24,7 +24,6 @@ import {
 import type { Answer, RenderedAnswer } from "./answer-card.js";
 import { renderHeadline } from "./headline.js";
 
-/** The four answers, in the order the page asks them. */
 const answersOf = (
   report: Report,
   showTerritory: (id: string) => void,
@@ -45,15 +44,8 @@ const answersOf = (
   ];
 };
 
-/** Where the cards stack: below this width a chart below all four cards is out of sight of the card that opened it (the stylesheet's breakpoint). */
 const STACKED = "(max-width: 640px)";
 
-/**
- * Shows the chart of `open` in the region below the cards and marks its card
- * expanded, every other one collapsed; `null` hides the region. Where the
- * cards stack, a chart opened by a press scrolls into view and its heading
- * takes focus, since it lies below all four cards.
- */
 const showChart = (
   rendered: readonly RenderedAnswer[],
   open: RenderedAnswer | null,
@@ -74,14 +66,6 @@ const showChart = (
   }
 };
 
-/**
- * Renders the first view the page template provides: the verdict and the
- * trend beside the question, and the four answer cards. A card with an
- * answer opens its chart in the one region after the cards and closes the
- * one open before; a second press closes it. The first card with a chart
- * starts open. A territory in the chart of the first card shows its files in
- * the map through `showTerritory`.
- */
 export const mountAnswers = (
   report: Report,
   showTerritory: (id: string) => void,

@@ -1,9 +1,3 @@
-/**
- * Writes the viewer page for a report and prints its file URL, so the page can
- * be opened in a browser. Usage: `pnpm --filter @codeheat/viewer dev [report.json]`;
- * the default is `fixtures/report.sample.json`. Run the build first (the `dev`
- * script does).
- */
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";

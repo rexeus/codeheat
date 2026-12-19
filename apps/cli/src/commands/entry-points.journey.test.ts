@@ -5,7 +5,6 @@ import { Effect, Schema } from "effect";
 import { journey } from "../testing/journey-harness.js";
 import { makeLeakyProject } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat says where to start", () => {
   it.live(
     "puts the section right after the summary of analyze, naming the territory and what to do",

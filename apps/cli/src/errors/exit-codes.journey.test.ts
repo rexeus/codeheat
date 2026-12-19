@@ -8,7 +8,6 @@ import { makeTempDirectory } from "../testing/git-repository.js";
 import { journey } from "../testing/journey-harness.js";
 import { makeCoupledProject, withoutGitOnPath } from "../testing/projects.js";
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat exit codes", () => {
   it.live("exits 3 outside a git repository", () =>
     Effect.gen(function* () {

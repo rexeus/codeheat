@@ -2,10 +2,6 @@ import { splitPath } from "./format.js";
 
 type Child = Node | string;
 
-/**
- * Creates an element from a tag, a class list and children. String children
- * become text nodes, so untrusted text (file paths) never parses as markup.
- */
 export const h = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string,
@@ -17,13 +13,11 @@ export const h = <K extends keyof HTMLElementTagNameMap>(
   return element;
 };
 
-/** Keeps a flag such as `--since` on one line: the text splits before each flag, which becomes a `.flag` span. */
 export const withFlags = (text: string): (Node | string)[] =>
   text
     .split(/(--[a-z]+)/u)
     .map((part, index) => (index % 2 === 1 ? h("span", "flag", part) : part));
 
-/** Finds a skeleton element of the page, failing loudly when the page and script disagree. */
 export const byId = <T extends Element>(
   id: string,
   type: abstract new () => T,
@@ -35,16 +29,11 @@ export const byId = <T extends Element>(
   return element;
 };
 
-/** Creates SVG elements; see `svgFactory`. */
 export type SvgFactory = (
   tag: string,
   attributes?: Readonly<Record<string, string | number>>,
 ) => SVGElement;
 
-/**
- * SVG element factory bound to an existing `<svg>`. The namespace is read from
- * the parser-created root, so the page carries no namespace URL of its own.
- */
 export const svgFactory =
   (root: SVGSVGElement): SvgFactory =>
   (tag, attributes = {}) => {
@@ -58,7 +47,6 @@ export const svgFactory =
     return element;
   };
 
-/** A path with its directory receding and its last segment emphasized. */
 export const pathLabel = (path: string): HTMLElement => {
   const { dir, name } = splitPath(path);
   return h(
@@ -69,7 +57,6 @@ export const pathLabel = (path: string): HTMLElement => {
   );
 };
 
-/** A titled block of the side panel. */
 export const section = (
   title: string,
   ...content: readonly Node[]

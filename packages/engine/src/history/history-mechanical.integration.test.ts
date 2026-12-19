@@ -8,7 +8,6 @@ import { makeTempRepository } from "../testing/temp-repository.js";
 import type { TempRepository } from "../testing/temp-repository.js";
 import type { HistoryOptions } from "./history.js";
 
-/** Ten distinct lines, so git sees a moved file as the same file. */
 const body = (indent: string) =>
   Array.from(
     { length: 10 },
@@ -126,7 +125,6 @@ layer(NodeServices.layer)(
 
           const result = yield* history(repo, ["b.ts"]);
 
-          // creation and two edits, under the name the file has today
           assert.deepStrictEqual(result.files.get("b.ts"), {
             revisions: 3,
             changes: 3,

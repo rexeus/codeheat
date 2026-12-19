@@ -1,5 +1,3 @@
-// Owns taking the ubiquitous contract files (see `findUbiquitous`) out of what
-// the windows say about who changes together with whom.
 import { findUbiquitous } from "../contracts/ubiquitous.js";
 import type { History } from "../history/history.js";
 import { withoutPaths } from "../history/without-paths.js";
@@ -11,13 +9,6 @@ const without = (
   found: ReadonlyArray<UbiquitousFile>,
 ): History => withoutPaths(history, new Set(found.map(({ path }) => path)));
 
-/**
- * Leaves the contract files of `contracts` that are ubiquitous in a window out
- * of that window's commits, so they join no pair, breadth, or cohesion of
- * it. Each window is judged on its own commits. `ubiquitousFiles` are those of
- * the latest window, which the report describes; the slices of that window
- * leave out the same files.
- */
 export const setAsideUbiquitous = (
   histories: WindowHistories,
   contracts: ReadonlySet<string>,

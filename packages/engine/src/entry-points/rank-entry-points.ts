@@ -1,5 +1,3 @@
-// Owns the ranked list of entry points: every kind's candidates, merged into
-// the at most ten places to start.
 import { Order } from "effect";
 
 import type { EntryPoint } from "../report/entry-point.js";
@@ -19,13 +17,6 @@ const byScore = (a: Entry, b: Entry): number =>
     [...b.territories, ...b.files].join("\n"),
   );
 
-/**
- * Merges the entries of every kind into the list: each kind keeps its
- * `limits.maxEntriesPerKind` best, the best of every kind is listed whatever
- * its score, and the other places are filled by score, up to
- * `limits.maxEntries`, those that score `limits.minEntryScore` or more.
- * Ranked by score, then kind, then what the entry concerns.
- */
 const pick = (
   entries: ReadonlyArray<Entry>,
   limits: EntryLimits,
@@ -50,20 +41,12 @@ const pick = (
     .toSorted(byScore);
 };
 
-/** The files an entry names, in any of its findings. */
 const namedBy = (entry: Entry): ReadonlyArray<string> =>
   entry.findings.flatMap(({ files }) => files);
 
-/** The kinds about files, which another entry may already name. */
 const isAboutFiles = ({ kind }: Entry): boolean =>
   kind === "hub" || kind === "coupling" || kind === "copies";
 
-/**
- * Picks the list (see `pick`) without an entry about files that a single
- * higher ranked entry already names all of: such an entry says nothing new,
- * and its place goes to the next one. Files named by two different entries
- * are new information together.
- */
 const pickWithoutRepeats = (
   entries: ReadonlyArray<Entry>,
   limits: EntryLimits,
@@ -87,7 +70,6 @@ const pickWithoutRepeats = (
       );
 };
 
-/** The entries with their score rounded as the report rounds it, those with nothing at stake left out. */
 const scored = (entries: ReadonlyArray<Entry>): ReadonlyArray<Entry> =>
   entries
     .map((entry) =>
@@ -95,14 +77,6 @@ const scored = (entries: ReadonlyArray<Entry>): ReadonlyArray<Entry> =>
     )
     .filter(({ score }) => score > 0);
 
-/**
- * The list of `entries` once the entries that explain one another are folded
- * (see `foldsOf`). The list is picked first, so that an entry that is cut
- * folds nothing in: a boundary that only a cut clique explains stays. What is
- * folded away frees its place, which the next best entry takes; that entry may
- * fold or be folded in turn, so the list is picked again until nothing in it
- * folds any more. The entries that took some in carry their findings.
- */
 const settled = (
   entries: ReadonlyArray<Entry>,
   limits: EntryLimits,
@@ -119,16 +93,6 @@ const settled = (
       );
 };
 
-/**
- * Ranks the places to start (see `EntryPoint`) among the candidates of every
- * kind, a territory that is both a boundary and a hotspot counting once (see
- * `entriesOf`), and a boundary and a clique that explain one another being
- * one entry, led by the higher ranked (see `settled`); see `gatherCandidates`
- * and the modules of the kinds for the rules. Every entry scores at least
- * `limits.minEntryScore`, except the best entry of each kind, which the list
- * always holds. An entry about files that a higher ranked entry names all of
- * is left out. Empty when nothing qualifies.
- */
 export const rankEntryPoints = (
   input: EntryPointInput,
 ): ReadonlyArray<EntryPoint> =>

@@ -1,8 +1,4 @@
-// Owns the default answer to "is this a source file?": a language allow-list.
-// `--include` replaces it, so prose and data formats stay out unless asked for.
-
 const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
-  // JavaScript family
   "ts",
   "tsx",
   "mts",
@@ -14,7 +10,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   "vue",
   "svelte",
   "astro",
-  // systems
   "c",
   "h",
   "cc",
@@ -25,7 +20,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   "rs",
   "go",
   "zig",
-  // JVM and .NET
   "java",
   "kt",
   "kts",
@@ -33,7 +27,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   "groovy",
   "cs",
   "fs",
-  // scripting
   "py",
   "rb",
   "php",
@@ -45,7 +38,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   "bash",
   "zsh",
   "ps1",
-  // functional and others
   "ex",
   "exs",
   "erl",
@@ -58,7 +50,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   "mm",
   "dart",
   "sol",
-  // data and markup that hold logic
   "sql",
   "html",
   "css",
@@ -67,7 +58,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   "tf",
 ]);
 
-/** Whether the path's extension belongs to a source language. */
 export const isSourceLanguage = (path: string): boolean => {
   const extensionStart = path.lastIndexOf(".");
   return (
@@ -76,13 +66,7 @@ export const isSourceLanguage = (path: string): boolean => {
   );
 };
 
-/**
- * Extensions of languages in which indentation or line layout is syntax, so
- * moving a line to another indentation level changes what the code does.
- * Includes formats that `--include` can bring into the universe.
- */
 const INDENTATION_SIGNIFICANT_EXTENSIONS: ReadonlySet<string> = new Set([
-  // Python and its dialects (Cython, Starlark: Bazel, Buck, Tilt)
   "py",
   "pyi",
   "pyw",
@@ -90,7 +74,6 @@ const INDENTATION_SIGNIFICANT_EXTENSIONS: ReadonlySet<string> = new Set([
   "pxd",
   "bzl",
   "star",
-  // F#, Haskell, and relatives
   "fs",
   "fsi",
   "fsx",
@@ -99,14 +82,12 @@ const INDENTATION_SIGNIFICANT_EXTENSIONS: ReadonlySet<string> = new Set([
   "elm",
   "purs",
   "idr",
-  // Scala 3 (significant indentation), Nim, Mojo, GDScript
   "scala",
   "sc",
   "nim",
   "nims",
   "mojo",
   "gd",
-  // CoffeeScript, YAML, and indentation-based markup and style languages
   "coffee",
   "litcoffee",
   "yaml",
@@ -117,13 +98,11 @@ const INDENTATION_SIGNIFICANT_EXTENSIONS: ReadonlySet<string> = new Set([
   "slim",
   "sass",
   "styl",
-  // Make: a tab is syntax
   "mk",
   "mak",
   "make",
 ]);
 
-/** Files known by their name, not their extension; the match is exact. */
 const INDENTATION_SIGNIFICANT_FILE_NAMES: ReadonlySet<string> = new Set([
   "Makefile",
   "makefile",
@@ -140,7 +119,6 @@ const INDENTATION_SIGNIFICANT_FILE_NAMES: ReadonlySet<string> = new Set([
   "SConscript",
 ]);
 
-/** Whether whitespace changes in the file can change what it does (see `INDENTATION_SIGNIFICANT_EXTENSIONS`). */
 export const isIndentationSignificant = (path: string): boolean => {
   const name = path.slice(path.lastIndexOf("/") + 1);
   const extensionStart = name.lastIndexOf(".");

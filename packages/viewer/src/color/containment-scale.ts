@@ -1,12 +1,5 @@
-/** How many steps each side of the leak line has: `leak-1` (keeps least inside) to `leak-3`, `hold-1` to `hold-3` (keeps most). */
 const STEPS = 3;
 
-/**
- * The color step of a territory that keeps `containment` of its changes
- * inside, against the leak line `limit`: warm at or below it, darkest where
- * the least stays; calm above it, darkest where the most stays. `none` when
- * there is nothing to judge. The stylesheet maps each step to a fill.
- */
 export const containmentStep = (
   containment: number | null,
   limit: number,

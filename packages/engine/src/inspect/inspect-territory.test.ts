@@ -162,7 +162,6 @@ describe("inspect territories of test code", () => {
         ...report.territories,
         nodes: [
           ...NODES,
-          // t5 has no fit, so the walk goes on to t2, which has one
           Object.assign(territoryRecord("t5", "folder", "t2"), { changes: 9 }),
           Object.assign(territoryRecord("t6", "tests", "t5"), { changes: 9 }),
         ],

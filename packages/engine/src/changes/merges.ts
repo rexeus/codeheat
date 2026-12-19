@@ -1,5 +1,3 @@
-// Owns which pull request merge brought a commit into the repository: the
-// pull request of a workflow that merges branches instead of squashing them.
 import { Effect, Stream } from "effect";
 
 import type { GitError } from "../git/git-errors.js";
@@ -8,10 +6,8 @@ import { mergesOf } from "./attribution.js";
 import type { PullRequestMerges } from "./attribution.js";
 import { isSquashedPullRequest, pullRequestMergeKind } from "./keys.js";
 
-/** A merge commit and its message, as `--format=%x01%H%x00%B` prints it. */
 const MERGE_RECORD = /^([0-9a-f]+)\0([\s\S]*)$/u;
 
-/** A line of `--format=%H %P%x00%s`: the commit, its parents, and its subject. */
 const parseLine = (
   line: string,
 ): readonly [string, ReadonlyArray<string>, string] => {
@@ -20,7 +16,6 @@ const parseLine = (
   return [commit, parents, subject];
 };
 
-/** The merge commits among the window's that are pull or merge requests, with their kind. */
 const readPullRequestMerges = (selection: ReadonlyArray<string>) =>
   Effect.gen(function* () {
     const git = yield* Git;
@@ -41,16 +36,6 @@ const readPullRequestMerges = (selection: ReadonlyArray<string>) =>
     return new Map(merges) satisfies PullRequestMerges;
   });
 
-/**
- * Reads which pull request merge brought each commit that lies after
- * `range.since` in (see `mergesOf`), keyed by commit id. The walk starts at
- * `HEAD`, whatever the dates of the commits say, and the window's end does not
- * cut the graph: which commits count is for the caller to decide. Only merge
- * commits whose message names a pull or merge request count (see
- * `pullRequestMergeKind`), so a window without one costs a single `git log`
- * over its merge commits; otherwise the parents and subjects are read once
- * more, and `HEAD` is resolved.
- */
 export const readMerges = (range: {
   readonly since: string;
 }): Effect.Effect<ReadonlyMap<string, string>, GitError, Git> =>

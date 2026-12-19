@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { ModuleRef } from "../modules/detect.js";
 import { findCouplings as findCouplingsByFileId } from "./coupling.js";
 
-/** Numbers the paths in order of first appearance; any numbering works, since findCouplings orders each pair by path. */
 const findCouplings = (
   commits: ReadonlyArray<ReadonlyArray<string>>,
   changes: ReadonlyMap<string, number>,
@@ -29,7 +28,6 @@ const repeat = <T>(count: number, value: T): Array<T> =>
 
 describe("findCouplings", () => {
   it("reports the shared commits, degree, and distance of a coupled pair", () => {
-    // a.ts changed in 8 commits, b.ts in 4 (all with a.ts), c.ts in 3 (all with a.ts)
     const commits = [
       ...repeat(4, ["src/a.ts", "src/b.ts"]),
       ...repeat(3, ["src/a.ts", "lib/deep/c.ts"]),
@@ -51,7 +49,6 @@ describe("findCouplings", () => {
       distance: 0,
       testPair: false,
     });
-    // 4 shared commits / mean(8, 4) changes = 0.66667
     expect(couplings[0]?.degree).toBe(0.6667);
     expect(couplings[1]).toMatchObject({
       a: "lib/deep/c.ts",
@@ -59,7 +56,6 @@ describe("findCouplings", () => {
       sharedCommits: 3,
       distance: 3,
     });
-    // 3 shared commits / mean(3, 8) changes = 0.54545
     expect(couplings[1]?.degree).toBe(0.5455);
   });
 });
@@ -76,7 +72,6 @@ describe("findCouplings thresholds", () => {
   });
 
   it("drops pairs whose degree is below 0.3", () => {
-    // 3 shared commits / mean(20, 20) changes = 0.15
     const commits = repeat(3, ["a.ts", "b.ts"]);
     const changes = new Map([
       ["a.ts", 20],
@@ -87,7 +82,6 @@ describe("findCouplings thresholds", () => {
   });
 
   it("keeps a pair at exactly the minimum shared commits and degree", () => {
-    // 3 shared commits / mean(10, 10) changes = 0.3
     const commits = repeat(3, ["a.ts", "b.ts"]);
     const changes = new Map([
       ["a.ts", 10],
@@ -115,7 +109,6 @@ describe("findCouplings commit size", () => {
 
     const result = findCouplings(repeat(3, files), changes);
 
-    // 50 * 49 / 2 pairs, each shared by all 3 commits
     expect(result.couplingCommits).toBe(3);
     expect(result.couplings).toHaveLength(1225);
   });
@@ -175,7 +168,6 @@ describe("findCouplings pair facts", () => {
 
     const { couplings } = findCouplings(commits, changes);
 
-    // degrees: a-b 3/3 = 1, c-d 4/4 = 1, e-f 4/8 = 0.5; c-d shares more commits than a-b
     expect(couplings.map(({ a, b }) => `${a} ${b}`)).toStrictEqual([
       "c.ts d.ts",
       "a.ts b.ts",
@@ -186,7 +178,6 @@ describe("findCouplings pair facts", () => {
 
 describe("findCouplings breadth", () => {
   it("counts the distinct files a file changed with, however rarely", () => {
-    // index.ts joins each of f0..f11 in one commit: 12 partners, no coupling
     const files = Array.from({ length: 12 }, (_, index) => `f${index}.ts`);
     const commits = files.map((file) => ["index.ts", file]);
 
@@ -295,7 +286,6 @@ describe("findCouplings contract files", () => {
       new Set(siblings),
     );
 
-    // the 15 sibling pairs have degree 1; the code pairs have 0.3 and 0.5
     expect(couplings).toHaveLength(17);
     expect(
       couplings.slice(0, 3).map(({ a, b, degree }) => [a, b, degree]),

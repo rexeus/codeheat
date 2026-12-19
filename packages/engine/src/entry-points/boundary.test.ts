@@ -13,7 +13,6 @@ const REACHES_Z: TerritoryFit["partner"] = {
   share: 0.225,
 };
 
-/** A territory that, unless `fit` says otherwise, reaches into `z`, which is not judged. */
 const judged = (
   id: string,
   heatShare: number,
@@ -119,7 +118,6 @@ describe("boundaryEntries on production code", () => {
 
     const entries = boundaryEntries(territories, PATHS);
 
-    // a holds half of the heat but a hundredth of the code's: below the gate
     expect(entries.map(({ territories: ids }) => ids)).toStrictEqual([["b"]]);
     expect(entries[0]?.score).toBeCloseTo(0.1, 10);
     expect(entries[0]?.evidence).toMatchObject({
@@ -141,7 +139,6 @@ describe("boundaryEntries limits", () => {
       maxEntryContainment: 0.9,
       minEntryChronicShare: 0.4,
     });
-    // heat 0.03 × leak 0.2 × chronic 1.5
     expect(entry?.score).toBeCloseTo(0.009, 10);
   });
 });

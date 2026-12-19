@@ -1,5 +1,3 @@
-// Owns the answer to "where does change concentrate?": how much of the
-// change effort the hottest territories hold.
 import type { Report } from "@codeheat/engine";
 
 import { distinctNameParts } from "../territories/distinct-names.js";
@@ -14,11 +12,9 @@ import type {
   TerritoryIndex,
 } from "../territories/territory-index.js";
 
-/** One territory with its share of the change effort and how it holds up. */
 export type HeatRow = {
   readonly id: string;
   readonly name: NameParts;
-  /** Its share of all the heat, 0..1. */
   readonly heatShare: number;
   readonly standing: Standing;
 };
@@ -27,17 +23,12 @@ export type Concentration =
   | { readonly kind: "none"; readonly note: string }
   | {
       readonly kind: "some";
-      /** How many territories the headline sums up: three, or all when there are fewer. */
       readonly top: number;
-      /** The share of all the heat those hold. */
       readonly topShare: number;
-      /** Every real territory at the recommended detail, hottest first. */
       readonly rows: readonly HeatRow[];
-      /** The share of the heat outside them: test code and leftover files. */
       readonly elsewhere: number;
     };
 
-/** How many of the hottest territories the headline sums up. */
 const TOP_TERRITORIES = 3;
 
 const NO_TERRITORIES =
@@ -49,13 +40,6 @@ const NO_HEAT =
 const sumOf = (shares: readonly number[]): number =>
   shares.reduce((sum, share) => sum + share, 0);
 
-/**
- * The real territories (packages, folders, groups) at the recommended
- * detail, hottest first, and the share of all the heat the three hottest
- * hold. Test code and leftover files are change effort too, but no part of
- * the design: they count in the total, not as a territory. Says so plainly
- * when the report has no territories, no real one, or no change effort.
- */
 export const concentrationOf = (
   report: Report,
   index: TerritoryIndex,

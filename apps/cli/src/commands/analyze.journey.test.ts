@@ -15,7 +15,6 @@ import {
 const decode = (stdout: string) =>
   Schema.decodeUnknownEffect(Report)(JSON.parse(stdout));
 
-// Real clock: the analysis window is resolved against now, and the commits are dated relative to it.
 describe("codeheat analyze against a git repository", () => {
   it.live(
     "prints one JSON document to stdout that decodes with the Report schema",
@@ -96,7 +95,6 @@ describe("codeheat analyze --entry", () => {
         { entryPoints: [], leakage: null },
       ]);
       expect(overridden.stderr).toBe("");
-      // a.ts changes in all 4 commits, and b.ts or c.ts changes in each of them
       expect((yield* decode(overridden.stdout)).modules).toMatchObject([
         {
           entryPoints: ["src/a.ts"],
@@ -189,7 +187,6 @@ describe("codeheat analyze terminal view", () => {
 
         expect(result.stdout).toContain("src/b.ts <-> src/c.ts");
         expect(result.stdout).not.toContain("No change coupling");
-        // the hotspot table is not cut to one row either
         expect(result.stdout).toContain("src/a.test.ts");
         expect(result.stdout).toContain("Least cohesive modules");
       }).pipe(Effect.scoped),
@@ -197,7 +194,6 @@ describe("codeheat analyze terminal view", () => {
 });
 
 describe("codeheat analyze --compare", () => {
-  // Commits 30, 20, 10, and 5 days ago: the latest 2 weeks hold the last two, the 2 weeks before hold the one at 20 days.
   it.live("adds the previous window and per-file trends to the JSON", () =>
     Effect.gen(function* () {
       const repo = yield* makeCoupledProject;

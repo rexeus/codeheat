@@ -4,7 +4,6 @@ import { heatOf } from "./classify-heat.js";
 import type { HeatWindow } from "./classify-heat.js";
 import { hotFiles } from "./hot-files.js";
 
-/** Windows in which `FILE` is touched and hot, touched only, or untouched; `quiet` is an inactive window. */
 const FILE = "src/a.ts";
 const hot: HeatWindow = {
   active: true,
@@ -27,7 +26,6 @@ describe("heatOf chronic hotspots", () => {
       hotWindows: 3,
       windows: 6,
     });
-    // hot in two of six windows is less than half of all, however the earlier ones fall
     expect(heatOf(FILE, [hot, warm, hot, warm, warm, warm])).toBeNull();
   });
 
@@ -67,10 +65,6 @@ describe("heatOf chronic hotspots", () => {
   });
 });
 
-/**
- * Windows of a file from its revisions in each: none is untouched, five or
- * more is hot, fewer is touched only.
- */
 const byRevisions = (...revisions: ReadonlyArray<number>) =>
   revisions.map((count): HeatWindow => {
     if (count === 0) {
@@ -126,7 +120,6 @@ describe("heatOf acute hotspots", () => {
   });
 
   it("is acute in a series of four windows when it became hot in the third", () => {
-    // revisions 7, 5, 30, 38 beside nine files with 10 revisions each
     const revisions = [7, 5, 30, 38];
     const others = Array.from({ length: 9 }, (_, index) => `src/o${index}.ts`);
     const windows = revisions.map((count): HeatWindow => ({

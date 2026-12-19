@@ -2,7 +2,7 @@
 
 codeheat — a CLI that shows where complexity and change frequency meet in a git repository (hotspots) and which files keep changing together (change coupling). Humans get a treemap, agents get JSON. TypeScript with Effect 4. `CLAUDE.md` is a symlink to this file.
 
-Read [TESTING.md](TESTING.md) before adding or changing tests and [GLOSSARY.md](GLOSSARY.md) for the domain terms. The [documentation index](docs/README.md) maps everything else.
+No comments: code says what it does; refactor instead of explaining. Only tool directives stay. Docs are only the README and `docs/agents.md` for users.
 
 ## Always / Ask first / Never
 
@@ -10,7 +10,7 @@ Read [TESTING.md](TESTING.md) before adding or changing tests and [GLOSSARY.md](
 
 - Load the `effect-ts` skill and read the pinned Effect reference (below) before writing Effect code. Verify every Effect symbol against the pinned source.
 - Run `pnpm check` before handing work back, and report what you ran.
-- Add a changeset (`pnpm changeset`) when a change is visible to `codeheat` users; see [.changeset/README.md](.changeset/README.md).
+- Add a changeset (`pnpm changeset`) when a change is visible to `codeheat` users.
 
 **Ask first**
 

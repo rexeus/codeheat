@@ -7,19 +7,13 @@ import { findEntryPoints } from "./entry-points.js";
 
 const PACKAGE = "packages/a";
 
-/**
- * Entry points of one module at `packages/a`, given its universe `files`
- * (repository-relative) and the text of its package.json, when it has one.
- */
 const entryPointsOf = (
   files: ReadonlyArray<string>,
   manifest?: string,
   options: {
     readonly kind?: ModuleRef["kind"];
     readonly globs?: ReadonlyArray<string>;
-    /** The directories with a manifest; the package itself unless given. */
     readonly packages?: ReadonlyArray<string>;
-    /** The module the files belong to; the package unless given. */
     readonly module?: string;
   } = {},
 ) =>
@@ -248,7 +242,6 @@ layer(NodeServices.layer)("findEntryPoints from hostile manifests", (it) => {
         manifest,
       );
 
-      // targets below the depth limit are not followed; the rest of the manifest still counts
       assert.deepStrictEqual(entries, [file("src/main.ts")]);
     }),
   );

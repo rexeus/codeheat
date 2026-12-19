@@ -1,10 +1,5 @@
-// Owns finding the parts of a group of modules that changes really touched as
-// a whole: what remains of a clique when no change touched all of its members.
-
-/** Intersections kept while searching; bounds the work for a group that many different changes touch in different parts. */
 const MAX_CANDIDATES = 500;
 
-/** Distinct parts of a group that changes touched, kept while searching; bounds the work of counting their support. */
 const MAX_PARTS = 1000;
 
 type Part = { members: ReadonlyArray<string>; commits: number };
@@ -21,11 +16,6 @@ const intersect = (
   b: ReadonlyArray<string>,
 ): ReadonlyArray<string> => a.filter((member) => b.includes(member));
 
-/**
- * The parts of `group` that each change touched, with at least `minSize`
- * members, and how many changes touched exactly that part; `partial` when
- * more than `MAX_PARTS` distinct parts exist and the rest was left out.
- */
 const touchedParts = (
   group: ReadonlyArray<string>,
   touched: ReadonlyArray<ReadonlySet<string>>,
@@ -49,11 +39,6 @@ const touchedParts = (
   return { parts, partial };
 };
 
-/**
- * What `fresh` has in common with the candidates, where that is at least
- * `minSize` members and not a candidate yet, stopping once `room` new ones
- * are found; `full` says it stopped for that reason.
- */
 const newIntersections = (
   fresh: ReadonlyArray<string>,
   candidates: ReadonlyMap<string, ReadonlyArray<string>>,
@@ -73,11 +58,6 @@ const newIntersections = (
   return { found: [...found.values()], full: false };
 };
 
-/**
- * Adds the intersections of the parts with each other, and of those, until no
- * new one with `minSize` members appears or `MAX_CANDIDATES` are held, in
- * which case `partial` is set.
- */
 const withIntersections = (
   parts: ReadonlyMap<string, Part>,
   minSize: number,
@@ -111,16 +91,6 @@ const withIntersections = (
   return { candidates: [...candidates.values()], partial };
 };
 
-/**
- * The maximal parts of `group` (module paths, sorted) with at least `minSize`
- * members that at least `minCommits` of the `touched` commits (the modules
- * each touched) touched in full. A part is found as the modules several
- * changes have in common within the group, so a group whose members never met
- * all at once still yields the sub-groups that did.
- *
- * The search is bounded (at most 1000 distinct parts and 500 intersections);
- * `partial` says a bound was hit and a sub-group may be missing.
- */
 export const supportedSubgroups = (
   group: ReadonlyArray<string>,
   touched: ReadonlyArray<ReadonlySet<string>>,

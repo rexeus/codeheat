@@ -15,9 +15,6 @@ const version = (number: number, files: ReadonlyArray<string>) =>
   Object.fromEntries(files.map((file) => [file, `${number}\n`]));
 
 layer(NodeServices.layer)("analyze mass commits of recreated paths", (it) => {
-  // Three commits touch 51 files: f1..f49 and d1, d2. Then d1 and d2 are
-  // deleted and created again, so the two files change in no commit that is
-  // small enough to count, however few of the 51 files exist as they were.
   it.effect(
     "ignores a commit for coupling by every file it touched, not by those that still have their history",
     () =>
@@ -40,7 +37,6 @@ layer(NodeServices.layer)("analyze mass commits of recreated paths", (it) => {
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // the deletion and the creation of d1 and d2 are the only small commits
         assert.strictEqual(report.window.commits, 5);
         assert.strictEqual(report.window.couplingCommits, 2);
         assert.deepStrictEqual(report.couplings, []);

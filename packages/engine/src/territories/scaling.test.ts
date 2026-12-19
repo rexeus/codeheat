@@ -11,10 +11,6 @@ const file = (path: string) => ({
   test: isTestPath(path),
 });
 
-/**
- * `count` sibling modules, each with three code files and one unpaired test
- * that is placed beside them: every module has a home for test code.
- */
 const modules = (count: number): ReadonlyArray<string> =>
   Array.from({ length: count }, (_, index) => `mods/m${index}`).flatMap(
     (directory) => [
@@ -36,7 +32,6 @@ describe("buildTerritories with many modules that each have placed tests", () =>
       minChanges: 5,
     });
 
-    // The quadratic version took two minutes; this takes a second or less.
     expect(performance.now() - start).toBeLessThan(30_000);
     expect(tree.nodes.length).toBeGreaterThan(1);
   });

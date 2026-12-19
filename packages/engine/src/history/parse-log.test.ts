@@ -140,7 +140,6 @@ describe("LogParser odd commits", () => {
 });
 
 describe("LogParser deletions", () => {
-  // Real `git log -z --raw --numstat` output: the raw entries precede the numstat entries.
   it("marks the file a commit deletes and the one it adds with the content, and not a modified or renamed one", () => {
     const raw =
       "\u0001d\u00007\0m\0\n" +

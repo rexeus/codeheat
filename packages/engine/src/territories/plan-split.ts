@@ -1,6 +1,3 @@
-// Owns the decision whether a part of the code splits into its folders, and
-// into which: too big, or its folders change independently; folders that
-// change together stay together.
 import { isTestPath } from "../modules/test-path.js";
 import { MIN_CHILD, cutByFolders } from "./folders.js";
 import type { FolderCut } from "./folders.js";
@@ -20,23 +17,17 @@ import { reasonOf } from "./split-reason.js";
 import type { Why } from "./split-reason.js";
 import { ownersOf, tallyParts } from "./tally-parts.js";
 
-/** A part's folders change independently when at least this share of the changes touching it stay inside one folder. */
 const INDEPENDENT_SHARE = 0.7;
-/** A folder counts as active in a part with at least this many of its changes. */
 const MIN_ACTIVE_CHANGES = 3;
-/** A part smaller than this share of the files and of the changes is not worth a split. */
 const NEGLIGIBLE_FILES = 0.005;
 const NEGLIGIBLE_CHANGES = 0.02;
 
-/** A part's decision to split: its children, why, and how much the split is worth. */
 export type Split = {
   readonly kids: ReadonlyArray<Part>;
   readonly reason: string;
-  /** Larger splits come first. */
   readonly value: number;
 };
 
-/** The folders `part` would split into: a group's or bucket's own members, else the child folders of its directory. */
 const cutOf = (
   part: Part,
   packages: ReadonlySet<string>,
@@ -61,17 +52,13 @@ const cutOf = (
 type Verdict = {
   readonly touching: ReadonlySet<number>;
   readonly tally: Tally;
-  /** Share of the changes that stayed inside one part; undefined without changes. */
   readonly share: number | undefined;
   readonly tooBig: boolean;
   readonly independent: boolean;
-  /** A bucket whose folders have enough changes to be shown. */
   readonly bucket: boolean;
-  /** The folders with enough changes to count as active, busiest first. */
   readonly active: ReadonlyArray<string>;
 };
 
-/** What the changes say about splitting `part` into the folders of `cut`. */
 const judge = (part: Part, cut: FolderCut, evidence: Evidence): Verdict => {
   const size = part.files.length;
   const touching = changesTouching(evidence, part.files);
@@ -108,11 +95,6 @@ const alone = (folders: ReadonlyArray<string>): ReadonlyArray<Together> =>
     link: { shared: 0, jaccard: 0 },
   }));
 
-/**
- * The groups the folders of `cut` form: test-only folders stay alone, a
- * group's own members are never regrouped, and a part never splits into one
- * group (undefined when it would and is not too big).
- */
 const groupsOf = (
   part: Part,
   cut: FolderCut,
@@ -167,7 +149,6 @@ const whyOf = (
   };
 };
 
-/** Whether the verdict calls for a split: the root always splits, a negligible part never. */
 const worthSplitting = (
   { part, evidence, isRoot }: Context,
   verdict: Verdict,
@@ -181,7 +162,6 @@ const worthSplitting = (
   );
 };
 
-/** How much a split is worth: big, busy, and hot parts first, independence a bonus, buckets half. */
 const valueOf = (
   { part, evidence }: Context,
   { touching, independent, share }: Verdict,
@@ -199,7 +179,6 @@ const valueOf = (
   );
 };
 
-/** How much heat, how many changes, and how many files a group of folders holds: the stronger open first, in that order. */
 const weightOf = (
   folders: ReadonlyArray<string>,
   { cut, evidence }: Context,
@@ -214,18 +193,6 @@ const weightOf = (
   folders.reduce((sum, key) => sum + (cut.big.get(key)?.length ?? 0), 0),
 ];
 
-/**
- * Whether `part` splits, and into what. The root always splits (its first cut
- * is the coarsest detail). Any other part splits when it is too big (more
- * than 40 % of the universe, or above `min(150, max(50, files / 4))` files
- * with enough changes), or when its folders change independently (at least
- * 70 % of the changes touching it stay inside one folder, over at least
- * `minChanges` changes and two active folders; a group is never judged by
- * this), or when it is a bucket whose folders have enough changes. Folders
- * whose changes overlap stay together (see `keepTogether`); a part never
- * splits into one group. Test code that belongs to no code is a part of its
- * own and splits no further.
- */
 export const planSplit = (
   part: Part,
   evidence: Evidence,

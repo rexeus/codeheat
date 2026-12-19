@@ -27,7 +27,6 @@ layer(NodeServices.layer)("analyze propagation cost", (it) => {
           "z.ts": lines(3, "z"),
           "w.ts": lines(3, "w"),
         });
-        // x changes with y three times, y with z three times, w three times alone
         for (const step of [1, 2, 3]) {
           yield* repo.commit(day(step), {
             "x.ts": lines(3 + step, "x"),
@@ -43,7 +42,6 @@ layer(NodeServices.layer)("analyze propagation cost", (it) => {
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // x, y, z, and w each have 3 or more changes; x reaches y and z, y reaches x and z, z reaches x and y, w reaches none
         assert.deepStrictEqual(report.propagationCost, {
           cost: 0.5,
           files: 4,
@@ -103,7 +101,6 @@ layer(NodeServices.layer)("analyze propagation cost nodes", (it) => {
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // v has three changes, one of them over 50 files: only two count, so v is no node
         assert.strictEqual(
           report.files.find(({ path }) => path === "v.ts")?.changes,
           3,

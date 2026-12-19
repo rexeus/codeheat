@@ -20,18 +20,12 @@ const release = "scripts/release.ts";
 const entry = "packages/app/src/index.ts";
 const tax = "packages/app/src/billing/tax.ts";
 
-/** The files that change in each of the three commits of the window. */
 const changing = (version: number): Record<string, string> => ({
   [entry]: `export { invoice } from "./billing/invoice.js";\n// ${version}\n`,
   [tax]: `export const tax = 1;\n// ${version}\n`,
   [release]: `import { invoice } from "app";\nexport const run = invoice;\n// ${version}\n`,
 });
 
-/**
- * The only package, `app`, with 22 files, and a script that imports it by name.
- * The package holds more than 70 % of at least 20 files, so it is split into
- * directory modules, and stays importable by its name.
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {
@@ -73,7 +67,6 @@ layer(NodeServices.layer)("analyze imports of a split package", (it) => {
         report.modules.map(({ kind }) => kind),
         ["directory", "directory", "directory", "directory"],
       );
-      // release.ts imports "app", which is index.ts; tax.ts is not reached from it
       assert.deepStrictEqual(
         [importsOf(report, entry, release), importsOf(report, tax, release)],
         ["b→a", "none"],

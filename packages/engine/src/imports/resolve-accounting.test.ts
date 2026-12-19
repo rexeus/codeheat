@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { createResolver } from "./resolve.js";
 import type { ResolveWorld } from "./resolve.js";
 
-/** A repository whose tracked files are `tracked`; the universe holds the TypeScript files among them. */
 const resolverFor = (
   tracked: ReadonlyArray<string>,
   rest: Partial<ResolveWorld> = {},

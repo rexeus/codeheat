@@ -1,4 +1,3 @@
-// Owns the human view of `inspect`: each focused file with its standing and partners.
 import type { InspectResult, Module } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -16,10 +15,6 @@ import { fileTerritoryLine } from "./territory-view.js";
 
 type Entry = InspectResult["matches"][number];
 
-/**
- * What to know about a partner at a glance: a contract, a test, or its place
- * in the design (in another module, a distant coupling, or both).
- */
 const partnerMarker = (partner: Entry["partners"][number]): string => {
   if (partner.kind === "contract") {
     return " (contract)";
@@ -43,11 +38,6 @@ const IMPORT_LABELS: Readonly<Record<PartnerImports, string>> = {
   none: "hidden",
 };
 
-/**
- * What the inspected file does with its partner. No import at all is hidden
- * coupling, which stands out; for the file's test it is just "none", since a
- * test is expected to be coupled.
- */
 const importsCell = (
   { imports, testPair }: Entry["partners"][number],
   style: Style,
@@ -82,7 +72,6 @@ const partnerLines = (entry: Entry, style: Style): ReadonlyArray<string> =>
         style,
       );
 
-/** The module's depth on one line; nothing when it could not be measured. */
 const depthLine = (module: Module): ReadonlyArray<string> =>
   module.depth === null
     ? []
@@ -90,7 +79,6 @@ const depthLine = (module: Module): ReadonlyArray<string> =>
         `module ${escapeForTerminal(module.path)} depth: ${describeDepth(module.depth)}`,
       ];
 
-/** Where a change to the file lands: how often its module's changes stay inside it, and what they pull in. */
 const moduleLine = (module: Module | undefined): ReadonlyArray<string> => {
   if (module === undefined) {
     return [];
@@ -130,11 +118,6 @@ const entryLines = (
   ...partnerLines(entry, style),
 ];
 
-/**
- * Renders the terminal view of an `inspect` result: one block per matched
- * file, sorted as given. Unmatched patterns are not part of this view; the
- * caller reports them as diagnostics. The result has no trailing newline.
- */
 export const renderInspect = (result: InspectResult, style: Style): string =>
   [
     style.dim(`${day(result.window.since)} to ${day(result.window.until)}`),

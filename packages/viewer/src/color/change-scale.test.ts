@@ -12,7 +12,6 @@ describe("changeStep", () => {
     expect(changeStep(0)).toBe(4);
   });
 
-  // Each case: score change, expected step; bounds are exclusive on the upper side.
   it.each([
     [0.019, 4],
     [0.02, 5],

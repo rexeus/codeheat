@@ -1,7 +1,3 @@
-// The static skeleton of the page: the bar, the answers, the map, and the
-// elements the viewer script fills. Every id here is looked up by `byId`.
-
-/** Line icons on a 24-unit grid, drawn with the text color; `answers/icon.ts` names them. */
 const ICONS: Readonly<Record<string, string>> = {
   flame:
     '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -86,7 +82,6 @@ const MAP = `    <section id="map" class="section map-section" aria-labelledby="
       </div>
     </section>`;
 
-/** The markup inside `<body>`, before the embedded report and the script. */
 export const PAGE_BODY = `${BAR}
 ${ANSWERS}
 ${MAP}

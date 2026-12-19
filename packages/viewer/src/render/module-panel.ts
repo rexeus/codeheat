@@ -68,7 +68,6 @@ const cohesionLine = ({
         ),
       );
 
-/** Entry points listed before the rest collapse into a count. */
 const SHOWN_ENTRY_POINTS = 5;
 
 const leakageLine = (module: Module): HTMLElement =>
@@ -91,7 +90,6 @@ const leakageLine = (module: Module): HTMLElement =>
         ...(module.leakyInterface ? [h("span", "badge", "leaky")] : []),
       );
 
-/** How much implementation sits behind each exported symbol; a hint when it could not be measured. */
 const depthLine = ({ depth }: Module): HTMLElement =>
   depth === null
     ? h("p", "hint", "Depth could not be measured for this module.")
@@ -129,7 +127,6 @@ const entryPointList = (entryPoints: readonly string[]): HTMLElement =>
       : []),
   );
 
-/** The module's entry points, how often its implementation changes change them too, and how deep it is; nothing without entry points. */
 const interfaceSection = (module: Module): HTMLElement[] =>
   module.entryPoints.length === 0
     ? []
@@ -142,11 +139,6 @@ const interfaceSection = (module: Module): HTMLElement[] =>
         ),
       ];
 
-/**
- * The panel sections that place a selected file in its module: the module,
- * how many of its changes stay inside, its interface, and the modules it
- * changes with. Nothing when the report does not list the module.
- */
 export const fileModuleSection = (module: Module | undefined): HTMLElement[] =>
   module === undefined
     ? []
@@ -193,10 +185,6 @@ const leastCohesiveRow = (module: Module): HTMLElement =>
     h("span", "score-chip", formatPercent(module.cohesion ?? 0)),
   );
 
-/**
- * The overview's five least cohesive modules among those with at least
- * `minModuleCommits` counted commits, or a hint when none qualifies.
- */
 export const leastCohesiveSection = (
   modules: readonly Module[],
   minModuleCommits: number,

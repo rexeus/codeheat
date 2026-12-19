@@ -1,22 +1,16 @@
-// Owns the propagation cost: how much of the code a change to one file drags
-// along, read from the co-change graph of the files.
 import { MIN_SHARED_COMMITS } from "../coupling/coupling.js";
 import type { PropagationCost } from "../report/change-radius.js";
 import { roundReported } from "../report/precision.js";
 import type { Coupling } from "../report/report.js";
 
-/** Longest chain of couplings a change is followed along: a full closure saturates on dense graphs and says nothing. */
 export const PROPAGATION_DEPTH = 3;
 
-/** A file that may take part in the co-change graph. */
 export type ReachFile = {
   readonly path: string;
-  /** Counted changes of the window that touched it: large changes are left out, as they are for coupling. */
   readonly changes: number;
   readonly test: boolean;
 };
 
-/** Both endpoints of every edge among `index`, as indices into the file list. */
 const adjacencyOf = (
   index: ReadonlyMap<string, number>,
   couplings: ReadonlyArray<Coupling>,
@@ -33,7 +27,6 @@ const adjacencyOf = (
   return adjacent;
 };
 
-/** The files not yet `visited` that are one coupling away from `frontier`, marked as visited by `start`. */
 const expand = (
   frontier: ReadonlyArray<number>,
   adjacent: ReadonlyArray<ReadonlyArray<number>>,
@@ -52,7 +45,6 @@ const expand = (
   return next;
 };
 
-/** How many other files a change to `start` reaches within `depth` couplings; `visited` holds scratch stamps, one per file. */
 const reachFrom = (
   start: number,
   adjacent: ReadonlyArray<ReadonlyArray<number>>,
@@ -69,19 +61,6 @@ const reachFrom = (
   return reached;
 };
 
-/**
- * The propagation cost of the co-change graph (MacCormack, Rusnak, and
- * Baldwin): a file reaches another when a chain of at most `depth` of the
- * reported `couplings` joins them, and the cost is the mean over the files of
- * the share of the other files they reach.
- *
- * The files are those of `files` that are not test code and took part in at
- * least `MIN_SHARED_COMMITS` counted changes, the fewest a file needs to be coupled at
- * all: a file with less history says nothing, and counting it would make the
- * cost a measure of how much code rarely changes. Tests are no part of the
- * design's structure, so a coupling with one never joins two files. The result is null
- * when fewer than two files qualify.
- */
 export const propagationCost = (
   files: Iterable<ReachFile>,
   couplings: ReadonlyArray<Coupling>,

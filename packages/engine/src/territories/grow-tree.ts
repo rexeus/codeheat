@@ -1,24 +1,18 @@
-// Owns growing the territory tree: which parts split, in what order, and at
-// which detail each split opens.
 import { rootPart } from "./folders.js";
 import type { Evidence, Part, TreeNode } from "./part.js";
 import { planSplit } from "./plan-split.js";
 import type { Split } from "./plan-split.js";
 import { withTestHomes } from "./test-homes.js";
 
-/** Detail levels run from 1 (the first cut) to at most this. */
 const MAX_DETAIL = 6;
-/** The tree never grows past this many territories, or a 60th of the files if that is more. */
 const MIN_TERRITORY_CAP = 60;
 const CAP_FILES_PER_TERRITORY = 60;
 
 export type GrownTree = {
   readonly root: TreeNode;
-  /** The nodes visible at each detail, from detail 1; every file is in exactly one. */
   readonly details: ReadonlyArray<ReadonlyArray<TreeNode>>;
 };
 
-/** A part counts as a territory of its own, unlike buckets, loose files, and test-only code. */
 const isTerritory = (part: Part): boolean =>
   part.kind === "folder" || part.kind === "group";
 
@@ -30,11 +24,6 @@ type Candidate = {
   readonly split: Split;
 };
 
-/**
- * Every split the tree could make, in the order of their value: the best of
- * the parts that can split now, then the best of what its split opened, and
- * so on.
- */
 const rankSplits = (
   rootSplit: Split,
   evidence: Evidence,
@@ -68,7 +57,6 @@ const rankSplits = (
   return ranked;
 };
 
-/** The territories after 0, 1, 2, … of the ranked splits. */
 const territoryCounts = (
   rootSplit: Split,
   ranked: ReadonlyArray<Candidate>,
@@ -83,7 +71,6 @@ const territoryCounts = (
   return counts;
 };
 
-/** The index after the last of the ranked splits that open with the one at `begin`: the next ones while the territories stay within `limit`. */
 const reach = (
   begin: number,
   limit: number,
@@ -97,11 +84,6 @@ const reach = (
   return end;
 };
 
-/**
- * The detail at which each kept split opens: the splits in rank order are
- * spread over details 2 to 6 so that the territory count grows by about the
- * same factor from one detail to the next.
- */
 const levelsOf = (
   kept: ReadonlyArray<Candidate>,
   counts: ReadonlyArray<number>,
@@ -143,12 +125,6 @@ const visibleAt = (
     ? node.children.flatMap((child) => visibleAt(child, detail, levels))
     : [node];
 
-/**
- * Grows the tree over `files` (see `Part.files`): the first cut by packages
- * or top-level folders, then the splits of `planSplit` in the order of their
- * value, kept while the tree holds at most `max(60, files / 60)` territories.
- * A repository too small to split is a single node at detail 1.
- */
 export const growTree = (
   files: ReadonlyArray<string>,
   evidence: Evidence,

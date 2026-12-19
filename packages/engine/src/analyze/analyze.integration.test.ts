@@ -11,20 +11,15 @@ import { analyze } from "./analyze.js";
 const NOW = "2026-06-01T12:00:00Z";
 const setNow = TestClock.setTime(Date.parse(NOW));
 
-/** Indentation complexity 9 (levels 0 1 2 3 2 1 0). */
 const deep =
   "function f() {\n  if (a) {\n    if (b) {\n      run();\n    }\n  }\n}\n";
-/** Indentation complexity 1. */
 const shallow = "function g() {\n  h();\n}\n";
-/** Indentation complexity 0. */
 const flat = "a();\nb();\n";
 
-/** `base` followed by `count - 1` unindented comment lines: same complexity, new content. */
 const revision = (base: string, count: number): string =>
   base +
   Array.from({ length: count - 1 }, (_, index) => `// ${index + 2}\n`).join("");
 
-/** `count` files whose content is `version`, so a commit of them changes every file. */
 const filesAtVersion = (
   count: number,
   version: number,
@@ -57,9 +52,6 @@ layer(NodeServices.layer)("analyze ranking", (it) => {
 
       const report = yield* analyze(analyzeOptionsFor(repo));
 
-      // revisions 4/4/4/1; weighted lines (loc + indentation) 10+9, 6+1, 5+0, 7+9.
-      // Each log-max normalized: hot 1 * 1, mid 1 * log(8)/log(20),
-      // flat 1 * log(6)/log(20), calm log(2)/log(5) * log(17)/log(20).
       assert.deepStrictEqual(
         report.files.map(({ path, rank, revisions }) => [
           path,
@@ -83,7 +75,6 @@ layer(NodeServices.layer)("analyze ranking", (it) => {
   );
 });
 
-/** The limits of an analysis, as the report states them. */
 const DEFAULT_LIMITS = {
   maxCommitFiles: 50,
   hubMinBreadth: 10,
@@ -185,7 +176,6 @@ layer(NodeServices.layer)("analyze coupling", (it) => {
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // a.ts changed in 4 commits, b.ts in 3, and 3 changed both: 3 / mean(4, 3)
         assert.strictEqual(report.couplings.length, 1);
         const [coupling] = report.couplings;
         assert.deepStrictEqual(
@@ -255,7 +245,6 @@ layer(NodeServices.layer)("analyze history", (it) => {
 
       assert.deepStrictEqual(
         report.files.map(({ path, revisions }) => [path, revisions]),
-        // creation and the edit; the move adds none
         [["new.ts", 2]],
       );
     }),
@@ -325,7 +314,6 @@ layer(NodeServices.layer)("analyze scope and history", (it) => {
       yield* repo.commit("2026-04-02T12:00:00Z", {
         "old/a.ts": `${content}two\n`,
       });
-      // identical content at the new path lets git detect the move
       yield* repo.git("rm", "--quiet", "old/a.ts");
       yield* repo.commit("2026-04-03T12:00:00Z", {
         "pkg/a.ts": `${content}two\n`,
@@ -337,7 +325,6 @@ layer(NodeServices.layer)("analyze scope and history", (it) => {
       const scoped = yield* analyze(analyzeOptionsFor(repo, { scope: "pkg" }));
       const whole = yield* analyze(analyzeOptionsFor(repo));
 
-      // creation, edit, and edit after the move; the move changes no content
       assert.strictEqual(scoped.files[0]?.revisions, 3);
       assert.strictEqual(whole.files[0]?.revisions, 3);
     }),

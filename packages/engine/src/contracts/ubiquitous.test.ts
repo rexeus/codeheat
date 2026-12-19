@@ -5,7 +5,6 @@ import { findUbiquitous } from "./ubiquitous.js";
 const PATHS = ["api/openapi.yaml", "api/orders.tsp", "src/app.ts"];
 const CONTRACTS = new Set(["api/openapi.yaml", "api/orders.tsp"]);
 
-/** `count` commits that touched the files with these ids, each as large as the files it lists. */
 const commits = (count: number, ...ids: ReadonlyArray<number>) =>
   Array.from({ length: count }, () => ({
     files: Uint32Array.from(ids),
@@ -50,7 +49,6 @@ describe("findUbiquitous", () => {
     }));
     const history = [...commits(15, 0, 2), ...commits(25, 2), ...huge];
 
-    // 15 of the 40 counted commits; the 80 oversized ones that touched orders.tsp do not count
     expect(ubiquitousIn(history)).toStrictEqual([
       { path: "api/openapi.yaml", commits: 15, share: 0.375 },
     ]);

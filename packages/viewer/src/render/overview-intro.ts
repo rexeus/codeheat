@@ -1,8 +1,6 @@
-// Owns what the overview says in each color mode; the stylesheet shows only the current mode's copy.
 import type { ColorMode } from "../color/color-mode.js";
 import { h } from "./dom.js";
 
-/** Marks `element` for one color mode; the stylesheet hides it in the others. */
 const forMode = (mode: ColorMode, element: HTMLElement): HTMLElement => {
   element.dataset["modeOnly"] = mode;
   return element;
@@ -30,11 +28,9 @@ const INTROS: ReadonlyArray<{
   },
 ];
 
-/** The overview's title in each color mode, for an overview without content to explain. */
 export const overviewTitles = (): HTMLElement[] =>
   INTROS.map(({ mode, title }) => forMode(mode, h("h2", "panel-title", title)));
 
-/** The overview's title and intro in each color mode. */
 export const overviewIntro = (): HTMLElement[] =>
   INTROS.flatMap(({ mode, title, hint }) => [
     forMode(mode, h("h2", "panel-title", title)),

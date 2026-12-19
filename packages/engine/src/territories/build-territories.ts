@@ -1,6 +1,3 @@
-// Owns turning the files, the counted changes, and the packages of a
-// repository into its territories: a tree of non-overlapping areas of the
-// code, the nodes visible at each detail, and the detail to read first.
 import { roundReported } from "../report/precision.js";
 import type { Territories, Territory } from "../report/territory.js";
 import { attachTests } from "./attach-tests.js";
@@ -16,15 +13,11 @@ import type { TreeNode } from "./part.js";
 import { isTerritoryKind, recommendedOf, shownOf } from "./recommend.js";
 
 export type TerritoryInput = EvidenceInput & {
-  /** The directories that hold a manifest, other than the repository root. */
   readonly packages: ReadonlySet<string>;
 };
 
-/** A territory without its description, with what the description is made from. */
 export type TerritoryDraft = Omit<Territory, "description"> & {
-  /** Every file in the territory, test code included. */
   readonly members: ReadonlyArray<string>;
-  /** What an `other` or `tests` node is, to put before its main files; undefined for a real territory. */
   readonly lead: string | undefined;
 };
 
@@ -32,7 +25,6 @@ export type TerritoryTree = {
   readonly recommended: Territories["recommended"];
   readonly details: Territories["details"];
   readonly nodes: ReadonlyArray<TerritoryDraft>;
-  /** The id of the finest territory of every code file. */
   readonly territoryOf: ReadonlyMap<string, string>;
 };
 
@@ -43,7 +35,6 @@ const NOTHING: TerritoryTree = {
   territoryOf: new Map(),
 };
 
-/** Territories first, then test-only code, then buckets and loose files. */
 const roleOf = ({ kind }: Pick<Territory, "kind">): number => {
   if (isTerritoryKind(kind)) {
     return 0;
@@ -62,7 +53,6 @@ const leadOf = ({ node, kind }: FlatNode): string | undefined => {
   return kind === "other" ? `other files in ${where}` : undefined;
 };
 
-/** Every file of each node, from the file's leaf up to the root. */
 const membersOf = (
   flat: ReadonlyArray<FlatNode>,
   leaves: ReadonlyMap<string, number>,
@@ -108,7 +98,6 @@ const draftsOf = (
   });
 };
 
-/** The ids at one detail: territories with the most heat first, then test code, then the rest. */
 const idsAt = (visible: ReadonlyArray<TerritoryDraft>): ReadonlyArray<string> =>
   visible
     .toSorted(
@@ -120,14 +109,6 @@ const idsAt = (visible: ReadonlyArray<TerritoryDraft>): ReadonlyArray<string> =>
     )
     .map(({ id }) => id);
 
-/**
- * Builds the territories. The tree is grown over the code files and the test
- * code that belongs to no code; test code that pairs with a source file or sits
- * beside its code (see `attachTests`) belongs to that code's territory, and
- * counts for its files, changes, and heat. The recommended detail is the
- * finest one with at most 25 territories, buckets and test-only territories
- * not counted.
- */
 export const buildTerritories = (input: TerritoryInput): TerritoryTree => {
   if (input.files.length === 0) {
     return NOTHING;

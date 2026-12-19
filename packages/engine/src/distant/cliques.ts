@@ -1,4 +1,3 @@
-// Owns finding cliques: groups of modules that almost always change together.
 import { Order } from "effect";
 
 import { MIN_SHARED_COMMITS } from "../coupling/coupling.js";
@@ -9,24 +8,18 @@ import { sharedShare } from "./module-co-change.js";
 import type { ModuleCoChange } from "./module-co-change.js";
 import { supportedSubgroups } from "./supported-groups.js";
 
-/** Smallest share of the smaller module's changes that every pair of a clique shares. */
 export const MIN_CLIQUE_SHARE = 0.3;
 
-/** Fewest modules in a clique: two modules that change together are a pair, not a group. */
 const MIN_CLIQUE_SIZE = 3;
 
-/** The report keeps this many cliques, those whose members changed together in the most changes first. */
 const MAX_CLIQUES = 50;
 
-/** Maximal groups of the module pair graph that are searched for cliques, those with the strongest weakest pair first. */
 const MAX_SEARCHED_GROUPS = 1000;
 
-/** Maximal groups enumerated at all; a graph of many modules in pairs that never change together has exponentially many. */
 const MAX_ENUMERATED_GROUPS = 20000;
 
 type Adjacency = ReadonlyMap<string, ReadonlySet<string>>;
 
-/** Links two modules that share enough changes and a large enough share of the smaller one's. */
 const linkedModules = (coChange: ModuleCoChange): Adjacency => {
   const linked = new Map<string, Set<string>>();
   const link = (from: string, to: string): void => {
@@ -51,11 +44,6 @@ const intersection = (
   b: ReadonlySet<string>,
 ): Set<string> => new Set([...a].filter((path) => b.has(path)));
 
-/**
- * Bron-Kerbosch with pivoting: pushes into `search.found` every maximal clique of
- * `search.adjacency` that extends `members` with candidates from `candidates`, none of
- * which is in `excluded`, and stops once `found` holds `MAX_ENUMERATED_GROUPS`.
- */
 const extend = (
   search: {
     readonly adjacency: Adjacency;
@@ -95,7 +83,6 @@ const extend = (
   }
 };
 
-/** The fewest changes any two members of the group shared: how well the group's weakest link is evidenced. */
 const weakestLink = (
   members: ReadonlyArray<string>,
   coChange: ModuleCoChange,
@@ -147,28 +134,11 @@ const byUnity = (a: Clique, b: Clique): number =>
   b.modules.length - a.modules.length ||
   Order.String(a.modules.join("\n"), b.modules.join("\n"));
 
-/** The cliques of a window and whether the search for sub-groups hit a bound. */
 export type Cliques = {
   readonly cliques: ReadonlyArray<Clique>;
-  /** A bound was hit (more than 1000 maximal groups of modules, or a group too varied to search in full, see `supportedSubgroups`): a clique may be missing. */
   readonly partial: boolean;
 };
 
-/**
- * The cliques among the ranked modules of `coChange`: maximal groups of at
- * least three of which every pair shares at least `MIN_CLIQUE_SHARE` of the
- * smaller module's counted changes and at least `MIN_SHARED_COMMITS` changes,
- * and of which at least `MIN_SHARED_COMMITS` changes touched every member
- * (pairs that met only in different changes are no unit of change). A group
- * that fails the last rule is searched for its sub-groups that pass it, and
- * only the maximal ones are kept (the 1000 maximal groups with the best evidenced weakest
- * link at most, see `Cliques.partial`). A clique inside another is dropped, and of
- * two variants of one unit (their union pairwise linked, almost all members in
- * common) only the stronger stays (see `distinctGroups`). `touched` lists the
- * modules each counted change touched. The `MAX_CLIQUES` whose members changed
- * together in the most changes come first, then the higher weakest share, more
- * members, and path.
- */
 export const findCliques = (
   coChange: ModuleCoChange,
   touched: ReadonlyArray<ReadonlySet<string>>,

@@ -21,10 +21,6 @@ const CHRONIC = "src/chronic.ts";
 const ACUTE = "src/acute.ts";
 const QUIET = Array.from({ length: 9 }, (_, index) => `src/quiet-${index}.ts`);
 
-/**
- * Six quarters. `src/chronic.ts` is revised five times in each, the quiet
- * files once; `src/acute.ts` is revised five times in the last two only.
- */
 const quarters = (
   lateOnly: ReadonlyArray<Change>,
 ): ReadonlyArray<ReadonlyArray<Change>> =>
@@ -81,7 +77,6 @@ layer(NodeServices.layer)("analyze heat of a young repository", (it) => {
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // the window is the last 12 months; the series is the whole 18
         assert.strictEqual(report.window.since, "2025-06-01T12:00:00.000Z");
         assert.strictEqual(report.seriesSince, "2024-12-01T12:00:00.000Z");
         assert.strictEqual(report.series.length, 6);
@@ -119,7 +114,6 @@ layer(NodeServices.layer)("analyze heat without a basis", (it) => {
 
         const { files } = yield* analyze(analyzeOptionsFor(repo));
 
-        // two active quarters: too few for a chronic file, and none before them for an acute one
         assert.deepStrictEqual(
           files.map(({ heat }) => heat),
           files.map(() => null),

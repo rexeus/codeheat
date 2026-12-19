@@ -1,4 +1,3 @@
-// Owns the terminal view of module depth: the modules with the least implementation behind each export.
 import type { Module, Report } from "@codeheat/engine";
 import { Order } from "effect";
 
@@ -12,16 +11,11 @@ const TOP_MODULES = 5;
 type Depth = NonNullable<Module["depth"]>;
 type Measured = { readonly path: string; readonly depth: Depth };
 
-/** Shallowest first: fewest implementation lines per export, then the wider interface, then `path`. */
 const byShallowness = (a: Measured, b: Measured): number =>
   a.depth.linesPerExport - b.depth.linesPerExport ||
   b.depth.exports - a.depth.exports ||
   Order.String(a.path, b.path);
 
-/**
- * The five shallowest ranked modules (enough counted commits, not test-only;
- * see `Report.modules`) whose depth is known.
- */
 const shallowestModules = (report: Report): ReadonlyArray<Measured> =>
   report.modules
     .filter(
@@ -33,15 +27,9 @@ const shallowestModules = (report: Report): ReadonlyArray<Measured> =>
     .toSorted(byShallowness)
     .slice(0, TOP_MODULES);
 
-/** How a module's depth reads on one line: its interface, its implementation, and the ratio. */
 export const describeDepth = (depth: Depth): string =>
   `${depth.exports} exports over ${depth.implementationLines} lines, ${twoDecimals(depth.linesPerExport)} lines per export`;
 
-/**
- * The lines of the "Shallowest modules" section: a table, or none when no
- * ranked module has a depth (a repository without TypeScript or JavaScript
- * entry points, or without the parser, has nothing to rank).
- */
 export const shallowestLines = (
   report: Report,
   style: Style,

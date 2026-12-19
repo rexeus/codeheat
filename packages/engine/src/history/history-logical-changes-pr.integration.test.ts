@@ -161,7 +161,6 @@ layer(NodeServices.layer)(
 
           const result = yield* readChanges(repo, universe);
 
-          // feature (a, b) is one change, develop's own commit (c) another, main's own commit (d) a third
           assert.deepStrictEqual(pathsOfChanges(result), [
             ["a.ts", "b.ts"],
             ["c.ts"],

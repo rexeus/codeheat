@@ -16,7 +16,6 @@ import type { Panel } from "./panel.js";
 import { createParts } from "./parts.js";
 import { selectableFiles } from "./selectable-files.js";
 
-/** Fills the map with one territory and scrolls it into view. */
 const territoryInMap =
   (zoom: (territory: string) => void) =>
   (id: string): void => {
@@ -24,7 +23,6 @@ const territoryInMap =
     byId("map", HTMLElement).scrollIntoView({ block: "start" });
   };
 
-/** The panel's view of a selection: the file with its partners, or the overview without one. */
 const showSelection = (panel: Panel, selection: Selection | null): void => {
   if (selection === null) {
     panel.showOverview();
@@ -38,7 +36,6 @@ const stageSize = (stage: HTMLElement) => ({
   height: stage.clientHeight,
 });
 
-/** Wires the filter box, the Escape key (which clears the selection), and resizing of the stage; returns the function that shows the filter's count again. */
 const wirePage = (
   page: Page,
   scope: () => FilterScope,
@@ -58,10 +55,6 @@ const wirePage = (
   return showCount;
 };
 
-/**
- * Renders `report` into the skeleton the page template provides and wires
- * hover, selection, the filter and resizing. Every path reaches the DOM as text.
- */
 export const mountViewer = (report: Report): void => {
   const page = findPage();
   const partnerIndex = indexPartners(report.couplings);

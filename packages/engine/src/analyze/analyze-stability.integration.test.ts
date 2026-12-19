@@ -20,12 +20,6 @@ const APP_FILES = ["a", "b", "c", "d", "e"];
 const importer = (name: string, revision: number): string =>
   `import { api } from "../../core/src/api";\nexport const ${name} = api + ${revision};\n`;
 
-/**
- * `core/src/api.ts` is imported by five files of `app` and one of `stable`.
- * Everything changes in the first commit; then `api.ts`, `a.ts`, and `b.ts`
- * change together in five more, so `core` changes in six commits, `app` in six
- * and `stable` in one.
- */
 const analyzeSharedApi = Effect.gen(function* () {
   yield* setNow;
   const repo = yield* makeTempRepository;

@@ -12,7 +12,6 @@ const territory = (id: string, heatShare: number) => ({
   heatShare,
 });
 
-/** The production code's share of the heat: a lower one than `heatShare` for `a`, whose tests add heat. */
 const CODE_HEAT = new Map([
   ["a", 0.2],
   ["b", 0.1],
@@ -49,7 +48,6 @@ describe("cliqueEntries", () => {
   it("scores the production code's heat of the members, as tight as the weakest pair, with the evidence of at least ten shared changes in full", () => {
     const [entry] = cliqueEntries([clique(["a", "b", "c"], 12, 0.5)], BY_ID);
 
-    // (0.2 + 0.1 + 0.05) × 0.5
     expect(entry?.score).toBeCloseTo(0.175, 10);
     expect(entry?.kind).toBe("clique");
     expect(entry?.territories).toStrictEqual(["a", "b", "c"]);

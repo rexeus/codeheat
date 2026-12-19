@@ -71,7 +71,6 @@ describe("quietWindowOf", () => {
   });
 });
 
-/** A quiet report whose window holds `commits` commits and whose newest commit was made at `lastCommitAt`. */
 const known = (lastCommitAt: string, commits: number) => {
   const report = quietReport(
     [quarter("2025-04-04T17:20:00.000Z", "2025-07-04T23:20:00.000Z", 4)],
@@ -99,7 +98,6 @@ describe("quietWindowOf with the day of the newest commit", () => {
   });
 
   it("falls back to the series when the newest commit lies inside a window without commits", () => {
-    // a documentation-only commit, or a scoped analysis: it touched no analysed file
     const report = known("2026-09-01T08:00:00.000Z", 0);
 
     expect(quietWindowOf(report)?.note).toBe(

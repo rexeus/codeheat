@@ -29,12 +29,10 @@ layer(NodeServices.layer)("analyze series", (it) => {
         yield* setNow;
         const repo = yield* makeTempRepository;
         yield* createTwoPackages(repo);
-        // 10 changes a quarter, 0, 2, 5, and 8 of them touching both packages
         yield* commitQuarters(repo, quartersSpreading([0, 2, 5, 8]));
 
         const { series } = yield* analyze(analyzeOptionsFor(repo));
 
-        // the series covers 24 months, so four quiet quarters come first
         assert.deepStrictEqual(
           series.map((window) => [window.changes, window.active]),
           [
@@ -49,7 +47,6 @@ layer(NodeServices.layer)("analyze series", (it) => {
           series.slice(4).map((window) => window.changeRadius?.local),
           [1, 0.8, 0.5, 0.2],
         );
-        // b has three changes only in the last two quarters, so only there are two files to couple
         assert.deepStrictEqual(
           series.slice(4).map((window) => window.propagationCost?.cost ?? null),
           [null, null, 1, 1],
@@ -93,7 +90,6 @@ layer(NodeServices.layer)("analyze series span", (it) => {
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // the seven changes of 2024 are in the series only
         assert.strictEqual(report.window.couplingCommits, 3);
         assert.strictEqual(
           report.series.reduce((sum, window) => sum + window.changes, 0),
@@ -157,7 +153,6 @@ layer(NodeServices.layer)("analyze series windows", (it) => {
 
       const report = yield* analyze(analyzeOptionsFor(repo, { compare: "6m" }));
 
-      // the window is the latest 6 months, the series the 24 before 2026-06-01
       assert.deepStrictEqual(
         report.series.map(({ changes }) => changes),
         [0, 0, 0, 0, 10, 0, 10, 12],

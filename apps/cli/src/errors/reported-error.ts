@@ -1,4 +1,3 @@
-// Owns how a failure ends the process: one terminal-safe line and an exit code.
 import type { AnalyzeError } from "@codeheat/engine";
 import { Runtime, Schema } from "effect";
 import { CliError } from "effect/cli";
@@ -16,11 +15,6 @@ const USAGE = 2;
 const NOT_A_REPOSITORY = 3;
 const NOTHING_MATCHED = 4;
 
-/**
- * A failure that is already worded for the user. Its message is escaped and
- * `[Runtime.errorReported]` is false: the runtime must not print a second
- * report, and `[Runtime.errorExitCode]` becomes the process exit code.
- */
 export class CliReportedError extends Schema.TaggedError<CliReportedError>()(
   "CliReportedError",
   {
@@ -32,7 +26,6 @@ export class CliReportedError extends Schema.TaggedError<CliReportedError>()(
   override readonly [Runtime.errorReported] = false;
 }
 
-/** Every expected failure a command can end with, except a help request. */
 export type KnownFailure =
   | AnalyzeError
   | FlagsConflict
@@ -150,17 +143,9 @@ const describe = (error: KnownFailure): Failure =>
 const reported = ({ message, exitCode }: Failure): CliReportedError =>
   new CliReportedError({ message: escapeForTerminal(message), exitCode });
 
-/**
- * Words an expected failure and assigns its exit code: 2 for usage errors
- * (an invalid `--since` or `--compare`, flags that cannot be combined, a path
- * that does not exist, a `.html` path given to `--html` instead of `--out`),
- * 3 for no git repository or no git, 4 when `inspect` matched nothing, 1 for
- * the rest.
- */
 export const toReportedError = (error: KnownFailure): CliReportedError =>
   reported(describe(error));
 
-/** Words a defect, a bug rather than a condition the user can fix, as exit code 1. */
 export const toUnexpectedError = (defect: unknown): CliReportedError =>
   reported({
     message: `unexpected error: ${defect instanceof Error ? defect.message : String(defect)}`,

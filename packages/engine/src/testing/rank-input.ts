@@ -1,5 +1,4 @@
 import type { EntryPointInput } from "../entry-points/gather-candidates.js";
-// Tests only: six territories with a thousand units of production heat each, and what to rank them with.
 import type { CopyFamily } from "../report/copy-family.js";
 import type { Coupling } from "../report/report.js";
 import type { Territories } from "../report/territory.js";
@@ -10,7 +9,6 @@ import { fitRecord, territoryRecord } from "./territory-record.js";
 
 const IDS = ["a", "b", "c", "d", "e", "f"];
 
-/** Six packages, `a` the leakiest and `f` the least; each reaches into the next and `f` into `a`, so no two are each other's partner. */
 export const territories = (
   kinds: ReadonlyArray<"package" | "other"> = [],
 ): Territories => ({
@@ -35,7 +33,6 @@ export const territories = (
   ],
 });
 
-/** A coupling of two files that no import links. */
 export const hidden = (a: string, b: string): Coupling => ({
   a,
   b,
@@ -48,7 +45,6 @@ export const hidden = (a: string, b: string): Coupling => ({
   imports: "none",
 });
 
-/** A file with `heat` units of heat and no other trait. */
 export const heated = (path: string, territory: string, heat: number) =>
   fileRecord(path, territory, {
     changes: 1,
@@ -56,10 +52,8 @@ export const heated = (path: string, territory: string, heat: number) =>
     complexity: { total: 0, mean: 0, max: 0 },
   });
 
-/** Every territory holds 1000 of the 6000 units of the production code's heat. */
 export const CODE_FILES = IDS.map((id) => heated(`${id}/main.ts`, id, 1000));
 
-/** The two copies hold 30 more units each. */
 export const COPY_FILES = [
   heated("a/x.ts", "a", 30),
   heated("b/x.ts", "b", 30),

@@ -1,4 +1,3 @@
-// Owns the directional view of coupling: what tends to change along with one file.
 import { Order } from "effect";
 
 import { isDistantCoupling } from "../distant/distant-couplings.js";
@@ -6,10 +5,8 @@ import type { InspectResult } from "../report/inspect-result.js";
 import { roundReported } from "../report/precision.js";
 import type { Coupling } from "../report/report.js";
 
-/** A file that changes together with another. */
 export type Partner = InspectResult["matches"][number]["partners"][number];
 
-/** Indexes couplings under both of their paths. */
 export const groupByPath = (
   couplings: ReadonlyArray<Coupling>,
 ): ReadonlyMap<string, ReadonlyArray<Coupling>> => {
@@ -27,7 +24,6 @@ export const groupByPath = (
   return grouped;
 };
 
-/** `coupling.imports` seen from `path`, one of the coupled files. */
 const importsFrom = (path: string, coupling: Coupling): Partner["imports"] => {
   const { imports } = coupling;
   if (imports === "a→b" || imports === "b→a") {
@@ -38,10 +34,6 @@ const importsFrom = (path: string, coupling: Coupling): Partner["imports"] => {
   return imports;
 };
 
-/**
- * The partners of `path` among its `couplings`, most likely to change along
- * with it first. `changes` is the number of logical changes that touched `path`.
- */
 export const partnersOf = (
   path: string,
   changes: number,

@@ -10,14 +10,10 @@ import { h } from "../render/dom.js";
 import { formatShare, plural } from "../render/format.js";
 import type { Concentration, HeatRow } from "./concentration.js";
 
-/** Territories in the strip, each its own segment; the rest share one. */
 const STRIP_SEGMENTS = 6;
-/** Territories listed on the card. */
 const CARD_ROWS = 4;
-/** Territories listed in the chart. */
 const CHART_ROWS = 20;
 
-/** A segment of the strip: the `rank`th hottest territory, fading with rank, or the rest when `rank` is null. */
 const segment = (grow: number, rank: number | null): HTMLElement => {
   const element = h("span", "strip-segment", "");
   element.style.flexGrow = String(Math.max(0, grow));
@@ -134,7 +130,6 @@ const bodyOf = (
   };
 };
 
-/** The card "Where change concentrates"; a territory in its chart shows its files in the map through `showTerritory`. */
 export const concentrationAnswer = (
   model: Concentration,
   showTerritory: (id: string) => void,

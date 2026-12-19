@@ -1,12 +1,7 @@
-// Tests only: the history of a window written as the paths each change touched.
 import type { LogicalChange } from "../changes/logical-change.js";
 import type { SubjectKind } from "../changes/subject-kind.js";
 import type { History } from "../history/history.js";
 
-/**
- * A window of counted changes, one per list of `paths`, in order; `fixes`
- * names the (zero-based) changes whose subject says they fix something.
- */
 export const changeHistory = (
   changes: ReadonlyArray<ReadonlyArray<string>>,
   fixes: ReadonlyArray<number> = [],

@@ -1,6 +1,3 @@
-// Owns finding dependencies that point from stable code to volatile code, the
-// way the Stable Dependencies Principle calls wrong: a module that rarely
-// changes should not rest on one that changes often.
 import { Order } from "effect";
 
 import { countedChanges } from "../coupling/coupling.js";
@@ -11,24 +8,16 @@ import type { DependencyDirection } from "../report/dependency-direction.js";
 import type { Module } from "../report/module.js";
 import { roundReported } from "../report/precision.js";
 
-/**
- * How many times as many counted changes as the importing module the imported
- * one needs to have changed in for the import to count as pointing at
- * something volatile.
- */
 export const MIN_VOLATILITY_RATIO = 2;
 
-/** The report keeps this many edges, the highest ranked first. */
 const MAX_DEPENDENCY_DIRECTIONS = 50;
 
 type Edge = {
   readonly from: string;
   readonly to: string;
-  /** Each importing file with the files of `to` it imports. */
   readonly imports: Map<string, Set<string>>;
 };
 
-/** The import edges between modules, keyed by `from\nto`. */
 const edgesOf = (
   dependencies: Dependencies,
   modules: ReadonlyMap<string, ModuleRef>,
@@ -54,7 +43,6 @@ const edgesOf = (
   return edges;
 };
 
-/** The edges on which, in one change touching `paths`, an importing file changed together with a file it imports. */
 const edgesFeltIn = (
   paths: ReadonlySet<string>,
   edges: ReadonlyMap<string, Edge>,
@@ -70,11 +58,6 @@ const edgesFeltIn = (
     ),
   );
 
-/**
- * Per edge, in how many counted changes an importing file changed together
- * with a file of the imported module that it imports: how often the dependency
- * was actually felt.
- */
 const changedTogether = (
   edges: ReadonlyMap<string, Edge>,
   history: Pick<History, "changes" | "paths">,
@@ -97,7 +80,6 @@ const changedTogether = (
   return changed;
 };
 
-/** Volatility of the imported module over the importer's, times in how many changes an importer changed with what it imports (log scale). */
 const rankOf = ({ ratio, changesTogether: changed }: DependencyDirection) =>
   Math.log2(ratio) * Math.log2(1 + changed);
 
@@ -120,23 +102,6 @@ const reasonFor = (
 ): string =>
   `${importingFiles} ${importingFiles === 1 ? "file" : "files"} of ${from}, which changed in ${fromCommits} ${fromCommits === 1 ? "change" : "changes"}, import ${to}, which changed in ${toCommits}; an importer changed together with what it imports in ${changed} ${changed === 1 ? "change" : "changes"}`;
 
-/**
- * The import edges between modules that point from a stable module to a
- * volatile one: `dependencies` says what each non-test file loads, `homes`
- * which module each file lives in, `measured` how often each module changed
- * (`Module.commits`), and `history` which files changed in the same changes.
- * An edge is flagged when neither module is test-only, the imported one
- * changed in at least `minModuleCommits` counted changes (fewer say nothing
- * about volatility), and in at least `MIN_VOLATILITY_RATIO` times as many as
- * the importing one, which may not have changed at all.
- *
- * `ratio` is the imported module's changes over the importing one's (at least
- * 1). The edges rank by `log2(ratio) × log2(1 + changesTogether)`: how much more
- * volatile the imported side is, and in how many changes an importer really had to
- * move with it, so that every module importing the same framework does not
- * fill the list. Then more importing files and path break ties. The
- * `MAX_DEPENDENCY_DIRECTIONS` best come back.
- */
 export const dependencyDirection = (
   inputs: {
     readonly dependencies: Dependencies;

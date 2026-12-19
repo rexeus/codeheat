@@ -13,11 +13,6 @@ const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 const day = (number: number): string =>
   `2026-05-${String(number).padStart(2, "0")}T12:00:00Z`;
 
-/**
- * Twenty-four commits change `src/a.ts` and `src/b.ts` together.
- * `api/openapi.yaml` changes in twelve of them (50 %) and `api/orders.tsp` in
- * six (25 %).
- */
 const centralContract = (repo: TempRepository) =>
   Effect.gen(function* () {
     for (let index = 1; index <= 24; index += 1) {
@@ -76,9 +71,7 @@ layer(NodeServices.layer)("analyze ubiquitous contract files", (it) => {
         const breadths = new Map(
           report.files.map((file) => [file.path, file.breadth]),
         );
-        // b.ts and orders.tsp; openapi.yaml is not counted
         assert.strictEqual(breadths.get("src/a.ts"), 2);
-        // the six commits that changed orders.tsp (at the root, outside the module) are not local; the twelve openapi.yaml ones would not be either
         const [module] = report.modules;
         assert.deepStrictEqual(
           [module?.path, module?.commits, module?.cohesion],
@@ -99,7 +92,6 @@ layer(NodeServices.layer)(
 
         const report = yield* analyze(analyzeOptionsFor(repo));
 
-        // orders.tsp: 6 of the 24 commits, below the share of 30 %
         assert.isFalse(
           report.ubiquitousFiles.some(({ path }) => path === "api/orders.tsp"),
         );

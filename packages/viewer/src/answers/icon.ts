@@ -1,6 +1,5 @@
 import { byId, svgFactory } from "../render/dom.js";
 
-/** The symbols of the page's icon sprite (`#icons` in the page template). */
 export type IconName =
   | "flame"
   | "link"
@@ -15,7 +14,6 @@ export type IconName =
   | "copies"
   | "unit";
 
-/** A decorative icon from the page's sprite; screen readers skip it, so text beside it must carry the meaning. */
 export const icon = (name: IconName): SVGElement => {
   const make = svgFactory(byId("icons", SVGSVGElement));
   const svg = make("svg", { class: "icon", "aria-hidden": "true" });

@@ -19,7 +19,6 @@ layer(NodeServices.layer)("analyze breadth", (it) => {
       Effect.gen(function* () {
         yield* setNow;
         const repo = yield* makeTempRepository;
-        // commit n touches the barrel and its own file f<n>: 12 partners, 1 shared commit each
         for (let index = 0; index < 12; index += 1) {
           yield* repo.commit(day(index + 1), {
             "index.ts": `${index}\n`,
@@ -31,7 +30,6 @@ layer(NodeServices.layer)("analyze breadth", (it) => {
 
         const barrel = report.files.find(({ path }) => path === "index.ts");
         assert.strictEqual(barrel?.breadth, 12);
-        // index.ts is also the module's entry point, which every commit touches
         assert.deepStrictEqual(barrel?.reasons.slice(-2), [
           "changes together with 12 different files",
           "interface changed in 100% of its module's implementation commits",
@@ -50,7 +48,6 @@ layer(NodeServices.layer)("analyze breadth", (it) => {
       yield* setNow;
       const repo = yield* makeTempRepository;
       yield* repo.commit(day(1), { "a.ts": "1\n", "b.ts": "1\n" });
-      // 51 files, one above the limit of 50
       yield* repo.commit(
         day(2),
         Object.fromEntries(

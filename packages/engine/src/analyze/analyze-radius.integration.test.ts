@@ -16,13 +16,6 @@ const day = (number: number): string =>
 
 const manifest = (name: string): string => `{ "name": "${name}" }\n`;
 
-/**
- * Four packages, one of them test-only (a package of test code alone). The
- * counted changes, with the modules they touched:
- *
- * 1: a    2: a    3: a and e2e (the test of the change)    4: b
- * 5: a and b    6: pull request #7, one commit in a and one in c: a and c
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2024-01-01T12:00:00Z", {

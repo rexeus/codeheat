@@ -14,7 +14,6 @@ import {
   splitPath,
 } from "./format.js";
 
-/** Metrics readout that follows the pointer over the treemap. */
 export type Tooltip = {
   readonly show: (leaf: PlacedLeaf, event: PointerEvent) => void;
   readonly hide: () => void;
@@ -22,7 +21,6 @@ export type Tooltip = {
 
 const POINTER_OFFSET = 14;
 
-/** A value with its label: the value leads, the label recedes. */
 const row = (value: string, label: string): HTMLElement =>
   h("div", "tooltip-row", h("strong", "", value), h("span", "", ` ${label}`));
 
@@ -41,7 +39,6 @@ const pathLine = (path: string): HTMLElement => {
   );
 };
 
-/** The file's module and how many of its changes stay inside; nothing when the module is unknown. */
 const moduleRows = (path: string, modules: ModuleIndex): HTMLElement[] => {
   const module = modules.moduleOf(path);
   if (module === undefined) {

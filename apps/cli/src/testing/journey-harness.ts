@@ -1,4 +1,3 @@
-// Runs the real `runCli` in-process with captured output, as TESTING.md's CLI journeys do.
 import { NodeServices } from "@effect/platform-node";
 import {
   ConfigProvider,
@@ -15,28 +14,19 @@ import { LanguageAdapters } from "../languages/language-adapters.js";
 import { WorkingDirectory } from "../working-directory.js";
 
 export type JourneyOptions = {
-  /** The command line without the node and script path. */
   readonly args: ReadonlyArray<string>;
-  /** The directory relative paths resolve against; defaults to the process directory. */
   readonly cwd?: string;
-  /** The environment the run sees; defaults to empty so the host's never leaks in. */
   readonly env?: Record<string, string>;
-  /** Whether standard output looks like a terminal; defaults to false. */
   readonly stdoutIsTerminal?: boolean;
-  /** Replaces loading the real parser, e.g. with a failure for a missing binding. */
   readonly languageAdapters?: typeof LanguageAdapters.Service;
 };
 
 export type JourneyResult = {
-  /** Every `Console.log` line, newline-joined. */
   readonly stdout: string;
-  /** Every `Console.error` line, newline-joined. */
   readonly stderr: string;
-  /** The exit code the process would end with. */
   readonly exitCode: number;
 };
 
-/** Runs `runCli` against real platform services and reports what a shell would see. */
 export const journey = (
   options: JourneyOptions,
 ): Effect.Effect<JourneyResult> =>

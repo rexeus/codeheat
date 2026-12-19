@@ -4,7 +4,6 @@ import type { Territories } from "../report/territory.js";
 import { territoryRecord } from "../testing/territory-record.js";
 import { homeDetails, levelAt } from "./levels.js";
 
-/** Root r splits into a and b; a splits into a1 and a2 at detail 3, b into b1 and b2 at detail 4. */
 const territories = (recommended: number): Territories => ({
   recommended,
   details: [

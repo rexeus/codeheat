@@ -1,11 +1,6 @@
-// Tests only: sets process environment variables for the lifetime of a scope.
 import { Effect } from "effect";
 import type { Scope } from "effect";
 
-/**
- * Sets `variables` in `process.env` and restores the previous values when the
- * scope closes. Child processes spawned meanwhile inherit them.
- */
 export const setScopedEnv = (
   variables: Readonly<Record<string, string>>,
 ): Effect.Effect<void, never, Scope.Scope> =>

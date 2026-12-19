@@ -1,20 +1,12 @@
-// Owns the terminal view of how far a change spreads: the change radius.
 import type { Module, Report } from "@codeheat/engine";
 
 import { percent } from "./format.js";
 
-/** Fewest measured changes at which nine in ten of them say something. */
 const MIN_CHANGES_FOR_P90 = 10;
 
 const moduleCount = (count: number): string =>
   `${count} ${count === 1 ? "module" : "modules"}`;
 
-/**
- * One sentence on how far a change spreads over the measured changes: the
- * modules a typical change touches, how many nine in ten touch at most (left
- * out below ten changes, where it is the maximum), and the share that stays in
- * one module. Nothing when the report has no change radius.
- */
 export const spreadLines = ({
   changeRadius,
 }: Pick<Report, "changeRadius">): ReadonlyArray<string> => {
@@ -34,7 +26,6 @@ export const spreadLines = ({
   ];
 };
 
-/** What a module's radius says on one line: nothing for a module without one. */
 export const radiusClause = ({ radius }: Pick<Module, "radius">): string =>
   radius === null
     ? ""

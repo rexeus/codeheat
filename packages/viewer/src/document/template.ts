@@ -7,11 +7,6 @@ import { PAGE_BODY } from "./page-body.js";
 const escapeHtmlText = (text: string): string =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-/**
- * The complete viewer page for `report`, as one self-contained HTML document:
- * styles, script and data are inline, and nothing loads from the network.
- * The report is embedded whole; the page renders every path as text.
- */
 export const renderReportHtml = (report: Report): string => `<!doctype html>
 <html lang="en">
 <head>

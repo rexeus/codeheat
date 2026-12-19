@@ -27,7 +27,6 @@ const BETWEEN = finding(
   { codeHeatShare: 0.4, containment: 0.43, changes: 48, sharedChanges: 12 },
 );
 
-/** The boundary between `billing` and `web`, with the boundary of each as a finding. */
 const between: EntryPoint = {
   rank: 1,
   kind: "boundary",

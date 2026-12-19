@@ -11,7 +11,6 @@ describe("heatOf in a repository whose files all change at the same rate", () =>
   it("finds few acute and few chronic files, since which file is hot is chance", () => {
     const random = randomFrom(7);
     const files = Array.from({ length: 200 }, (_, index) => `src/f${index}.ts`);
-    // eight windows; a file has a geometric number of revisions in each, 3 on average
     const windows = Array.from({ length: 8 }, (): HeatWindow => {
       const measures = files.map((path) => ({
         path,

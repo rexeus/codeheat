@@ -1,5 +1,3 @@
-// Owns the territories of an analysis: the latest window's counted changes
-// and the packages of the universe, turned into a tree of described areas.
 import { Effect } from "effect";
 import type { FileSystem, Path } from "effect";
 
@@ -13,18 +11,11 @@ import { buildTerritories } from "../territories/build-territories.js";
 import { describeTerritories } from "../territories/describe-territories.js";
 import { listTrackedBlobs } from "../universe/tracked-files.js";
 
-/** The territories, and the files with the finest territory each belongs to. */
 export type MeasuredTerritories = {
   readonly territories: Territories;
   readonly files: ReadonlyArray<FileStats>;
 };
 
-/**
- * Builds the territories of `files` from the counted changes of `history`
- * (`minChanges` is `Thresholds.minModuleCommits`) and describes them from the
- * manifests and READMEs under `root`; git must run in `root`. Each file comes
- * back with its `territory`.
- */
 export const measureTerritories = (options: {
   readonly root: string;
   readonly scope: string;

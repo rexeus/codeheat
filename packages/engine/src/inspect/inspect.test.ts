@@ -44,7 +44,6 @@ const coupling = (
   ...flags,
 });
 
-// Least cohesive first, as `analyze` reports them.
 const modules: Report["modules"] = [
   {
     path: "lib",
@@ -190,7 +189,6 @@ describe("inspect matching", () => {
 
 describe("inspect partners", () => {
   it("sorts partners by co-change probability and keeps at most ten", () => {
-    // hub.ts changed in 20 commits and shares 3 to 14 of them with twelve files
     const partners = Array.from({ length: 12 }, (_, index) => `p${index}.ts`);
     const couplings = partners.map((path, index) =>
       coupling("hub.ts", path, index + 3),
@@ -199,7 +197,6 @@ describe("inspect partners", () => {
 
     const [entry] = inspect(report, ["hub.ts"]).matches;
 
-    // p11.ts shares 14 commits (0.7), p2.ts shares 5 (0.25); p1.ts and p0.ts fall off
     expect(entry?.partners.map(({ path }) => path)).toStrictEqual(
       ["p11", "p10", "p9", "p8", "p7", "p6", "p5", "p4", "p3", "p2"].map(
         (name) => `${name}.ts`,
@@ -225,7 +222,6 @@ describe("inspect partners", () => {
 
     const [a] = inspect(report, ["a.ts"]).matches;
 
-    // 3 shared commits / 7 revisions = 0.42857
     expect(a?.partners[0]?.probability).toBe(0.4286);
   });
 });

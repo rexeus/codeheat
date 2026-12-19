@@ -8,7 +8,6 @@ import { reportWithParts } from "../testing/design-fit.js";
 import { reportOf } from "../testing/reports.js";
 import { describeVerdict } from "./describe-verdict.js";
 
-/** A report whose engine judged `verdict`; a window with real commits unless `window` says otherwise. */
 const judged = (
   verdict: Partial<Report["verdict"]>,
   window: Partial<Report["window"]> = {},

@@ -1,5 +1,3 @@
-// Owns the scaling signals of an analysis: what depends on what, read for the
-// whole universe, set against how often each part changes.
 import { Effect } from "effect";
 
 import { dependentsByFile, loadDependencies } from "../imports/dependencies.js";
@@ -12,11 +10,6 @@ import { unstableInterfaces } from "../stability/unstable-interfaces.js";
 import type { Universe } from "./measure.js";
 import type { WindowHistories } from "./windows.js";
 
-/**
- * The unstable interfaces and the dependency directions of the latest window. Test code is no dependent: a
- * test depending on code is expected, and a test's changes say nothing about
- * the design. Files the graph already read in full are not read again.
- */
 export const measureStability = (
   graph: ImportGraph,
   universe: Universe,

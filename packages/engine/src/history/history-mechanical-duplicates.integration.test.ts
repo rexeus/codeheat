@@ -7,7 +7,6 @@ import { readHistory } from "../testing/history.js";
 import { makeTempRepository } from "../testing/temp-repository.js";
 import type { TempRepository } from "../testing/temp-repository.js";
 
-/** Ten distinct lines. */
 const body = (indent: string) =>
   Array.from(
     { length: 10 },
@@ -63,7 +62,6 @@ layer(NodeServices.layer)(
 
         const result = yield* history(repo, ["a.ts"]);
 
-        // the last commit is the same patch as the second, applied on top of it
         assert.strictEqual(result.mechanical.duplicates, 0);
         assert.strictEqual(result.files.get("a.ts")?.revisions, 4);
       }),
@@ -129,7 +127,6 @@ layer(NodeServices.layer)(
 
           const result = yield* history(repo, ["a.ts"]);
 
-          // newest first: the re-land, the back-out, a copy of the side commit, the side commit, the base
           assert.deepStrictEqual(
             result.commits.map(({ mechanical }) => mechanical),
             [undefined, undefined, "duplicates", undefined, undefined],

@@ -10,7 +10,6 @@ import {
 } from "../coupling/coupling.js";
 import { MIN_CLIQUE_SHARE } from "../distant/cliques.js";
 import { MIN_LOCAL_DISTANCE } from "../distant/distant-couplings.js";
-// Owns the noise limits an analysis applies, reported so consumers see them.
 import { MIN_CONVENTION_SHARE } from "../fixes/fix-density.js";
 import {
   HUB_MIN_BREADTH,
@@ -37,7 +36,6 @@ import {
 import { OVER_TIME_THRESHOLDS } from "./over-time-thresholds.js";
 import { TERRITORY_THRESHOLDS } from "./territory-thresholds.js";
 
-/** The limits an analysis applied; `couplingCommits` sets the floor of ranked modules. */
 export const thresholdsFor = (couplingCommits: number) =>
   ({
     maxCommitFiles: MAX_COMMIT_FILES,

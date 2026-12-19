@@ -9,13 +9,6 @@ const substringMatcher = (input: string): PathMatcher => {
   return (path) => path.toLowerCase().includes(needle);
 };
 
-/**
- * Turns the filter box text into a matcher, or `null` when nothing is typed.
- *
- * Text with glob metacharacters is a picomatch glob (a pattern without a slash
- * matches the file name at any depth). Any other text is a case-insensitive
- * substring.
- */
 export const createPathMatcher = (input: string): PathMatcher | null => {
   const text = input.trim();
   if (text === "") {

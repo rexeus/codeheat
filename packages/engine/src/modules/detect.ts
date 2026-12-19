@@ -1,11 +1,8 @@
-// Owns which module each universe file belongs to.
 import { splitByDirectory } from "./directory-split.js";
 import { packageOf } from "./package-directories.js";
 import { isTestPath } from "./test-path.js";
 
-/** The module a file belongs to. */
 export type ModuleRef = {
-  /** Repository-relative directory; "." for files at the repository root. */
   readonly path: string;
   readonly kind: "package" | "directory";
 };
@@ -20,7 +17,6 @@ const directoryModules = (
     ]),
   );
 
-/** Each file joins its nearest enclosing package; files outside every package group by directory. */
 const packagesThenDirectories = (
   files: ReadonlyArray<string>,
   packages: ReadonlySet<string>,
@@ -38,19 +34,8 @@ const packagesThenDirectories = (
   return new Map([...assigned, ...directoryModules(outside)]);
 };
 
-/**
- * A module that holds more than this percentage of the universe files is
- * split by directory (see `splitDominant`). A module that big makes the
- * module view useless: nearly every commit stays inside it, so its cohesion
- * says nothing, and it has no partners worth naming.
- */
 const DOMINANT_MODULE_PERCENT = 70;
 
-/**
- * A module with fewer files than this is never split, however large its share:
- * a small repository has no module view worth refining, and pieces of a few
- * files each could never reach the commits that rank a module.
- */
 const MIN_DOMINANT_MODULE_FILES = 20;
 
 type ModuleFiles = {
@@ -70,14 +55,6 @@ const filesByModule = (
   return [...grouped.values()];
 };
 
-/**
- * The module to split: the one holding at least `MIN_DOMINANT_MODULE_FILES`
- * files and more than the dominant share of all. A package is spared when
- * another package with code exists, because manifests are boundaries someone
- * declared, and a package that merely is the largest of several is not a module
- * to dissolve. A package of test code alone (a fixture's manifest) declares no
- * such boundary.
- */
 const dominantModule = (
   assigned: ReadonlyMap<string, ModuleRef>,
 ): ModuleFiles | undefined => {
@@ -98,11 +75,6 @@ const dominantModule = (
     : dominant;
 };
 
-/**
- * Splits the module that holds more than the dominant share of the files with
- * the directory rule, and again while one of the parts does, until none does
- * or the dominant module has no directories to split by.
- */
 const splitDominant = (
   assigned: ReadonlyMap<string, ModuleRef>,
 ): ReadonlyMap<string, ModuleRef> => {
@@ -115,15 +87,6 @@ const splitDominant = (
   return splits ? splitDominant(new Map([...assigned, ...parts])) : assigned;
 };
 
-/**
- * Assigns every file to a module: its nearest enclosing package (a directory
- * in `packages`), otherwise a directory module. When that yields fewer than
- * two modules, all files are regrouped by directory instead, because a single
- * module is trivially cohesive and says nothing. A module that still holds
- * more than 70 % of the files, and has at least 20, is split by directory as
- * well (see `splitDominant`), unless it is a package and other packages with
- * code exist.
- */
 export const detectModules = (
   files: ReadonlyArray<string>,
   packages: ReadonlySet<string>,

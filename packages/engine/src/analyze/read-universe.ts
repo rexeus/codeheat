@@ -1,5 +1,3 @@
-// Owns reading the universe of an analysis from the work tree: which files
-// count, the modules they form, and what the code says about those modules.
 import { Effect } from "effect";
 import type { FileSystem, Path } from "effect";
 
@@ -14,17 +12,10 @@ import { listPackageDirectories } from "../modules/package-directories.js";
 import { inventory } from "../universe/inventory.js";
 import type { Universe } from "./measure.js";
 
-/** The universe, and the depth of the modules that have one (see `measureDepths`). */
 export type UniverseReading = Universe & {
   readonly depths: Effect.Success<ReturnType<typeof measureDepths>>;
 };
 
-/**
- * Reads the universe under `root` limited to `scope`: the files `include` and
- * `exclude` leave, the modules and entry points of its code files (`entry`
- * replaces detection), where its contract files live, and the module depths
- * `adapters` can measure.
- */
 export const readUniverse = (options: {
   readonly root: string;
   readonly scope: string;

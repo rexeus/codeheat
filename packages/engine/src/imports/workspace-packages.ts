@@ -1,5 +1,3 @@
-// Owns what the repository's manifests say about importable modules: which
-// workspace packages exist, and which external packages are declared.
 import { Effect, Path } from "effect";
 import type { FileSystem } from "effect";
 
@@ -9,28 +7,20 @@ import { readManifestFacts } from "../modules/package-manifest.js";
 import { directoryOf } from "./relative-path.js";
 import type { WorkspacePackage } from "./resolve.js";
 
-/** The importable modules the manifests name. */
 export type Workspace = {
-  /** Packages by name. */
   readonly packages: ReadonlyMap<string, WorkspacePackage>;
-  /** Package names that more than one manifest claims; an import of one cannot be told from the other. */
   readonly ambiguous: ReadonlySet<string>;
-  /** Every dependency name declared by any of the manifests. */
   readonly dependencies: ReadonlySet<string>;
 };
 
-/** A manifest's claim on a package name. */
 type Claim = {
   readonly name: string;
   readonly directory: string;
   readonly rootTargets: ReadonlyArray<string>;
-  /** The universe files its entry points are looked for among. */
   readonly files: ReadonlyArray<string>;
-  /** Whether `files` are the ones the package owns, not those below it. */
   readonly ownsFiles: boolean;
 };
 
-/** The packages by name, and the names that more than one claim keeps open; see `readWorkspace` for which claims count. */
 const registered = (
   claims: ReadonlyArray<Claim>,
 ): Pick<Workspace, "packages" | "ambiguous"> => {
@@ -58,22 +48,6 @@ const registered = (
   return { packages, ambiguous };
 };
 
-/**
- * Reads `manifestFiles`, repository-relative paths of `package.json` files.
- * The packages are those among them that have a `name` and `universe` files
- * below their directory. Importing a package by name reaches the files its
- * manifest names (see `packageMainEntries`) among the `universe` files it
- * owns, those whose nearest package it is. A package that owns none (a
- * workspace folder above its sub-packages) resolves its targets among every
- * `universe` file below its directory instead, so its `main` may point into
- * a sub-package; it is registered only when no package that owns files claims
- * its name, because a name it shares with a real package belongs to that one.
- * The repository root package is never registered. The report's modules play
- * no part, so a package that is split into directory modules (or is the whole
- * analysis) is still importable by name. `--entry` and the report's entry
- * points play no part either: they describe interfaces, not what an import
- * resolves to. `root` is the repository root the paths are relative to.
- */
 export const readWorkspace = (
   root: string,
   universe: Iterable<string>,
@@ -118,11 +92,6 @@ export const readWorkspace = (
     return { ...registered(claims), dependencies };
   });
 
-/**
- * The `package.json` files that say what the code under `scope` may import:
- * every one among the `tracked` files and the ones in the directories above
- * `scope`, which are not tracked paths of the scope. Repository-relative.
- */
 export const manifestFilesFor = (
   scope: string,
   tracked: Iterable<string>,

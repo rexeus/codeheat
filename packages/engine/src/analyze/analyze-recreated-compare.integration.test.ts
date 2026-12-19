@@ -8,19 +8,8 @@ import { makeTempRepository } from "../testing/temp-repository.js";
 import type { TempRepository } from "../testing/temp-repository.js";
 import { analyze } from "./analyze.js";
 
-// `--compare 3m` splits at 2026-03-01T12:00Z: the latest window is Mar to Jun 1, the previous one Dec to Mar 1.
 const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
-/**
- * a.ts is deleted in the previous window and recreated in the latest one,
- * b.ts is deleted and recreated within the latest one; c.ts is never deleted.
- *
- * previous window                    latest window
- * P1-P3 a, b, c edited               C1 rm b
- * P4 rm a                            C2 b created
- *                                    C3 a created
- *                                    C4 a, b, c edited
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2025-11-01T12:00:00Z", {
@@ -59,8 +48,6 @@ const recreated = {
   newlyActive: true,
 };
 
-// latest revisions: a 2, b 2, c 1 -> 1, 1, ln2/ln3 = 0.6309
-// previous revisions of the files that exist today: a 0, b 0, c 3 -> 0, 0, 1
 const expectedTrends = [
   ["a.ts", 1, recreated],
   ["b.ts", 1, recreated],

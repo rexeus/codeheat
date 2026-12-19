@@ -1,5 +1,3 @@
-// Owns the territory pairs of the report: how often the hottest territories
-// change together, and how many coupled file pairs cross between them.
 import { Order } from "effect";
 
 import { MIN_SHARED_COMMITS } from "../coupling/coupling.js";
@@ -9,10 +7,8 @@ import type { Territory } from "../report/territory.js";
 import { isTerritoryKind } from "../territories/recommend.js";
 import type { AreaCrossings } from "../territory-fit/crossing-pairs.js";
 
-/** The matrix covers this many territories, the hottest (`Thresholds.maxCoupledTerritories`). */
 export const MAX_COUPLED_TERRITORIES = 24;
 
-/** The ids of the hottest real territories of `areas`, most heat first, ties by id. */
 const hottestIds = (areas: ReadonlyArray<Territory>): ReadonlySet<string> =>
   new Set(
     areas
@@ -22,13 +18,6 @@ const hottestIds = (areas: ReadonlyArray<Territory>): ReadonlySet<string> =>
       .map(({ id }) => id),
   );
 
-/**
- * The pairs among the `MAX_COUPLED_TERRITORIES` hottest real territories of
- * `areas` (the territories at the recommended detail) that share at least
- * `MIN_SHARED_COMMITS` changes, as `coChange` counts them for every ranked
- * territory (the count behind `TerritoryFit.partner`). Each pair is listed
- * once, lower id first; the strongest first, then by ids.
- */
 export const territoryPairs = (
   areas: ReadonlyArray<Territory>,
   coChange: ModuleCoChange,

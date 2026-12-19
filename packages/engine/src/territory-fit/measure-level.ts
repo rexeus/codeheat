@@ -1,5 +1,3 @@
-// Owns measuring the territories visible at one detail with the rules of the
-// module measures: containment, radius, partners, cliques, erosion, and fixes.
 import { countedChanges } from "../coupling/coupling.js";
 import { findCliques } from "../distant/cliques.js";
 import { moduleCoChange } from "../distant/module-co-change.js";
@@ -18,7 +16,6 @@ import type { Level } from "./levels.js";
 import { strongestPartners } from "./partners.js";
 import { touchedAreas } from "./touched-areas.js";
 
-/** What one detail says about a territory; the rest of `TerritoryFit` does not depend on the detail. */
 export type LevelFit = Pick<
   TerritoryFit,
   | "detail"
@@ -32,23 +29,17 @@ export type LevelFit = Pick<
   | "fixDensity"
 >;
 
-/** The part of a window's history the measures read. */
 type ChangeHistory = Pick<History, "changes" | "paths">;
 
-/** What every detail is measured over. */
 export type LevelInput = {
   readonly couplings: ReadonlyArray<Coupling>;
-  /** The window the report describes. */
   readonly history: ChangeHistory;
-  /** The windows of the series, oldest first. */
   readonly series: ReadonlyArray<{ readonly history: ChangeHistory }>;
-  /** Fewest counted changes at which a territory is ranked (`Thresholds.minModuleCommits`). */
   readonly minChanges: number;
 };
 
 type Tally = { commits: number; local: number };
 
-/** Per area, how many changes touched it and how many of those touched nothing else. */
 const tally = (
   touched: ReadonlyArray<ReadonlySet<string>>,
 ): ReadonlyMap<string, Tally> => {
@@ -64,11 +55,6 @@ const tally = (
   return tallies;
 };
 
-/**
- * What one detail says about its territories: the fit of each, the cliques
- * among them, and the counts those were read from (the changes every pair of
- * ranked territories shares and the file pairs crossing between them).
- */
 export type MeasuredLevel = {
   readonly fits: ReadonlyMap<string, LevelFit>;
   readonly cliques: ReadonlyArray<Clique>;
@@ -82,7 +68,6 @@ type Area = {
   readonly commits: number;
 };
 
-/** The areas of `level` as the module measures read them: `other` ones are never ranked, so they carry no commits. */
 const areasOf = (
   level: Level,
   tallies: ReadonlyMap<string, Tally>,
@@ -96,7 +81,6 @@ const areasOf = (
 const testOnlyIds = (areas: ReadonlyArray<Area>): ReadonlySet<string> =>
   new Set(areas.filter((area) => area.testOnly).map((area) => area.path));
 
-/** What the measures over time say about each area: its erosion and its fixes. */
 const overTime = (
   level: Level,
   areas: ReadonlyArray<Area>,
@@ -123,11 +107,6 @@ const overTime = (
   };
 };
 
-/**
- * Measures the territories of `level` over `input`. Test-only territories
- * take no part in any change; an `other` territory (loose files, a bucket of
- * smaller folders) is measured but never ranked for partners and cliques.
- */
 export const measureLevel = (
   level: Level,
   input: LevelInput,

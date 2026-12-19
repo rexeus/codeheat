@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { Entry } from "./candidate.js";
 import { foldsOf } from "./fold-boundaries-and-cliques.js";
 
-/** The entries with each fold of `foldsOf` made: the absorbed left out, the others as merged. */
 const foldBoundariesAndCliques = (
   entries: ReadonlyArray<Entry>,
 ): ReadonlyArray<Entry> => {
@@ -171,7 +170,6 @@ describe("foldBoundariesAndCliques of a clique that a boundary outranks", () => 
 
     const folded = foldBoundariesAndCliques([between, CLIQUE, higher]);
 
-    // the clique at 0.9 takes in the boundary, which can no longer take in the one at 0.3
     expect(folded.map(({ kind, score }) => [kind, score])).toStrictEqual([
       ["clique", 0.3],
       ["clique", 0.9],

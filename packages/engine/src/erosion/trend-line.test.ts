@@ -15,8 +15,6 @@ describe("fitLine", () => {
   });
 
   it("takes the median slope and the median intercept", () => {
-    // x 0..3, y .9 .8 .5 .3: slopes -.1 -.2 -.2 -.3 -.25 -.2, median -.2;
-    // intercepts .9 1 .9 .9, median .9
     expect(fitLine(at(0.9, 0.8, 0.5, 0.3))).toStrictEqual({
       from: 0.9,
       to: 0.3,
@@ -48,7 +46,6 @@ describe("fitLine", () => {
   });
 
   it("reports the line's own values, without holding them to 0 and 1", () => {
-    // slopes -.2 -.25 -.2667 -.3 -.3 -.3, median -.2833; intercepts 1 1.0833 1.0667 1.05, median 1.0583
     expect(fitLine(at(1, 0.8, 0.5, 0.2))).toStrictEqual({
       from: 1.0583,
       to: 0.2083,

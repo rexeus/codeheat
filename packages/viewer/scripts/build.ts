@@ -1,9 +1,3 @@
-/**
- * Bundles the browser entry into one minified IIFE and writes `dist/assets.js`,
- * which exports the script and the stylesheet as strings for `renderReportHtml`.
- * Inlining them keeps the report a single file and the CLI bundle free of
- * runtime file reads.
- */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -29,7 +23,6 @@ const bundleScript = async (): Promise<string> => {
   }
 };
 
-/** The stylesheets in cascade order: tokens and the map first, then each section of the page. */
 const STYLESHEETS = [
   "src/document/styles.css",
   "src/document/page.css",
@@ -48,7 +41,6 @@ const minifyStyles = async (): Promise<string> => {
     .trim();
 };
 
-/** Text that would end its inline element early must never reach the template. */
 const assertInlineSafe = (
   name: string,
   text: string,

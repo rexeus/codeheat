@@ -1,27 +1,18 @@
-// Owns what the evidence says about each territory: its files, its changes,
-// and its share of the heat.
-
-/** The part of a code file's report entry that the territories measure. */
 export type TerritoryFile = {
   readonly path: string;
   readonly loc: number;
   readonly complexity: { readonly total: number };
-  /** Logical changes of the window that touched the file (see `FileStats.changes`). */
   readonly changes: number;
-  /** The file is test code (see `FileStats.test`). */
   readonly test: boolean;
 };
 
 export type NodeMeasure = {
   readonly files: number;
   readonly testFiles: number;
-  /** Counted changes that touched any file of the node. */
   readonly changes: number;
-  /** The sum of the heat of its files: `changes × (loc + complexity)`. */
   readonly heat: number;
 };
 
-/** The node and all its ancestors, `index` first. */
 const lineage = (
   index: number,
   parents: ReadonlyArray<number | null>,
@@ -33,7 +24,6 @@ const lineage = (
   return chain;
 };
 
-/** The nodes that hold any of `paths`: each file's leaf and everything above it. */
 const nodesHolding = (
   paths: Iterable<string>,
   leafOf: ReadonlyMap<string, number>,
@@ -52,7 +42,6 @@ const nodesHolding = (
   return held;
 };
 
-/** A node no file belongs to. */
 export const NO_MEASURE: NodeMeasure = {
   files: 0,
   testFiles: 0,
@@ -75,12 +64,6 @@ const update = (
   }
 };
 
-/**
- * Measures every node. `leafOf` says which node each file's territory is (the
- * finest one); a node counts its own files and those of all nodes below it.
- * `changes` are the counted changes as the paths of the files they touched;
- * a path with no leaf (a contract file) counts for no node.
- */
 export const measureNodes = (
   parents: ReadonlyArray<number | null>,
   leafOf: ReadonlyMap<string, number>,

@@ -1,22 +1,11 @@
-// Owns reading the territories of a report as partitions: which territories
-// are visible at a detail, which one holds each file there, and the detail at
-// which each territory is measured.
 import type { Territories, Territory } from "../report/territory.js";
 
-/** The territories visible at one detail and where every file lies among them. */
 export type Level = {
   readonly detail: number;
   readonly areas: ReadonlyArray<Territory>;
-  /** The id of the visible territory that holds each file. */
   readonly areaOfFile: ReadonlyMap<string, string>;
 };
 
-/**
- * The detail at which each territory is measured: of the details that show
- * it, the one closest to the recommended detail (a territory is visible at
- * consecutive details, so there is one). A territory no detail shows (the
- * root) has none.
- */
 export const homeDetails = ({
   recommended,
   details,
@@ -36,10 +25,6 @@ export const homeDetails = ({
   return homes;
 };
 
-/**
- * The partition `territories` makes at `detail`, over the files that name
- * their finest territory in `fileTerritories` (path to id).
- */
 export const levelAt = (
   territories: Territories,
   detail: number,

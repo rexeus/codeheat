@@ -50,11 +50,6 @@ const runLint = (
   );
 };
 
-/**
- * Lints `source` as a file inside `<directory>` (e.g. `packages/engine/src`),
- * where the override-scoped import rules apply. The probe lives in the real
- * package directory under a unique name and is removed in `afterEach`.
- */
 const runPackageLint = (directory: string, source: string) => {
   const probe = join(
     repositoryRoot,

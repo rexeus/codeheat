@@ -1,14 +1,10 @@
-// Owns how the named numbers of an entry point's evidence read: which of them
-// a card shows for each kind, in what order, and in which plain words.
 import { formatCount, formatShare } from "../render/format.js";
 
-/** One evidence number with the words that say what it counts. */
 export type EntryStat = {
   readonly value: string;
   readonly label: string;
 };
 
-/** The kinds of weakness an entry point has (`EntryPoint.kind`). */
 export type EntryKind =
   | "boundary"
   | "hotspot"
@@ -25,7 +21,6 @@ type StatSpec = {
   readonly label: string;
 };
 
-/** The numbers of each kind, most telling first; a card shows the first few that the evidence has. */
 const SPECS: Record<EntryKind, readonly StatSpec[]> = {
   boundary: [
     { key: "containment", unit: "share", label: "of its changes stay inside" },
@@ -95,24 +90,20 @@ const SPECS: Record<EntryKind, readonly StatSpec[]> = {
   ],
 };
 
-/** The numbers of `stats` that count something: a count of nothing (`0 file pairs`) says little where there is room for two numbers only. */
 export const nonZeroStats = (stats: readonly EntryStat[]): EntryStat[] =>
   stats.filter(({ value }) => value !== "0");
 
-/** What a boundary between two territories says in place of what a boundary of one territory says: their changes, their edges. */
 const BETWEEN_LABELS: Readonly<Record<string, string>> = {
   containment: "of their changes stay inside one of the two",
   distantPairs: "file pairs across their edges change together",
   fixShare: "of their changes are fixes",
 };
 
-/** The most numbers a card shows for one finding. */
 const MAX_STATS = 4;
 
 const formatValue = (value: number, unit: Unit): string =>
   unit === "share" ? formatShare(value) : formatCount(value);
 
-/** The numbers of `evidence` worth showing for a finding of `kind`, at most `limit`, in the kind's order; a boundary that counts `sharedChanges` is one between two territories, which speaks of their changes. */
 export const statsOf = (
   kind: EntryKind,
   evidence: Readonly<Record<string, number>>,

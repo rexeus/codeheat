@@ -1,4 +1,3 @@
-// Owns how each module's cohesion moved over the windows of the series.
 import { minModuleCommitsFor } from "../modules/cohesion.js";
 import type { ModuleErosion } from "../report/erosion.js";
 import type { Module } from "../report/module.js";
@@ -8,12 +7,10 @@ import { judgeRobustShift } from "./shift-gate.js";
 import type { WindowShare } from "./shift-gate.js";
 import { fitLine } from "./trend-line.js";
 
-/** How many of the latest windows count as "still changing". */
 const RECENT_WINDOWS = 2;
 
 type Tally = { commits: number; local: number };
 
-/** Per module, how many of a window's counted changes touched it and how many of those touched nothing else. */
 const tallyWindow = (
   touched: ReadonlyArray<ReadonlySet<string>>,
 ): ReadonlyMap<string, Tally> => {
@@ -29,12 +26,6 @@ const tallyWindow = (
   return tallies;
 };
 
-/**
- * A module's cohesion in each window with the changes it is the share of;
- * null where the module had fewer changes than a ranked module needs in a
- * window of that size, and at least `MIN_WINDOW_CHANGES`: with fewer, one
- * change moves the share by ten points or more.
- */
 const cohesionOf = (
   path: string,
   windows: ReadonlyArray<{
@@ -71,14 +62,6 @@ const erosionOf = (
   };
 };
 
-/**
- * Sets `erosion` on every module that is not test-only: its cohesion in each
- * window, given the distinct modules each counted change of the window touched
- * (see `touchedModules`), oldest window first, and whether it fell, rose, or
- * held (see `judgeRobustShift`). A module has no `erosion` without evidence in
- * enough windows (see `fitLine`). Any area with a `path` and a `testOnly`
- * flag can stand in for a module, as long as the windows name the same paths.
- */
 export const withModuleErosion = <
   Area extends Pick<Module, "path" | "testOnly">,
 >(

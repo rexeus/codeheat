@@ -1,5 +1,3 @@
-// Owns the limits of everything the report says over time, reported so
-// consumers see them: which windows count, and how much must move.
 import {
   MIN_EROSION_SHIFT,
   MIN_EROSION_SIGMAS,

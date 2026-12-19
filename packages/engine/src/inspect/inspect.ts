@@ -1,6 +1,3 @@
-// Owns focus: answering questions about some files within an unchanged universe.
-// Pure over a finished Report, so agents' per-file questions cost no second analysis.
-// Patterns are repository-relative picomatch globs or exact paths.
 import { Order } from "effect";
 
 import { groupByPath, partnersOf } from "../coupling/partners.js";
@@ -15,13 +12,10 @@ const MAX_PARTNERS = 10;
 
 type Entry = InspectResult["matches"][number];
 
-/** What an entry says about a file besides the file's own numbers. */
 type Standing = {
   readonly universeSize: number;
-  /** The couplings of the file. */
   readonly couplings: ReadonlyArray<Coupling>;
   readonly families: ReadonlyArray<CopyFamily>;
-  /** The entry points the file belongs to. */
   readonly entryPoints: ReadonlyArray<EntryPoint>;
 };
 
@@ -41,7 +35,6 @@ const toEntry = (
 
 type Nodes = Report["territories"]["nodes"];
 
-/** The ancestors of the `tests` territory `id`, up to and including the nearest one with a fit; none for another kind of territory. */
 const ancestorsOfTests = (
   byId: ReadonlyMap<string, Nodes[number]>,
   id: string,
@@ -55,11 +48,6 @@ const ancestorsOfTests = (
   return chain;
 };
 
-/**
- * The ids of the territories `ids`, for each `tests` territory among them
- * (test code has no fit of its own) its ancestors up to the nearest one with a
- * fit, and the partners of their fit.
- */
 const focusedTerritoriesOf = (
   nodes: Nodes,
   ids: ReadonlyArray<string>,
@@ -78,7 +66,6 @@ const focusedTerritoriesOf = (
   return focused;
 };
 
-/** The ids of the territories that the entry points of the matched files and their findings are about. */
 const namedByEntryPoints = (
   entryPoints: ReadonlyMap<string, ReadonlyArray<EntryPoint>>,
 ): ReadonlyArray<string> =>
@@ -90,14 +77,6 @@ const namedByEntryPoints = (
     return ids.flat();
   });
 
-/**
- * Reports the files matching `patterns`, each with its rank in the whole
- * universe, its strongest co-change partners, its copy family, and the entry
- * points it belongs to, and the modules and territories they belong to.
- *
- * `report` must be unlimited (as `analyze` returns it); a truncated report
- * would drop matches and partners.
- */
 export const inspect = (
   report: Report,
   patterns: ReadonlyArray<string>,

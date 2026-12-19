@@ -10,7 +10,6 @@ import type { TempRepository } from "../testing/temp-repository.js";
 import { InvalidCompare } from "./analysis-window.js";
 import { analyze } from "./analyze.js";
 
-// `--compare 3m` splits at 2026-03-01T12:00Z: the latest window is Mar to Jun 1, the previous one Dec to Mar 1.
 const setNow = TestClock.setTime(Date.parse("2026-06-01T12:00:00Z"));
 
 const manifest = (name: string): string => `{ "name": "${name}" }\n`;
@@ -21,17 +20,6 @@ const b = "packages/b/b.ts";
 const quiet = "packages/b/quiet.ts";
 const fresh = "packages/a/fresh.ts";
 
-/**
- * Every file stays one line, so each score is log(1 + revisions) over the
- * window's largest log(1 + revisions). Changes pile up early and calm down:
- *
- * previous window            latest window
- * P1 hot                     C1 hot     (exactly at the split: belongs to the latest window)
- * P2 hot                     C2 other, fresh (created here)
- * P3 hot, b                  C3 other
- * P4 hot, b                 C4 other
- * P5 other                   C5 other
- */
 const buildHistory = (repo: TempRepository) =>
   Effect.gen(function* () {
     yield* repo.commit("2025-11-01T12:00:00Z", {
@@ -98,9 +86,6 @@ layer(NodeServices.layer)("analyze --compare", (it) => {
 });
 
 layer(NodeServices.layer)("analyze --compare file trends", (it) => {
-  // previous revisions: hot 4, b 2, other 1 -> 1, ln3/ln5 = 0.6826, ln2/ln5 = 0.4307
-  // latest revisions:   hot 1, other 4, fresh 1, b 0 -> ln2/ln5 = 0.4307, 1, 0.4307, 0
-  // fresh has no previous revision, quiet none in either window
   it.effect("reports how each file's normalized score moved", () =>
     Effect.gen(function* () {
       yield* setNow;
@@ -131,8 +116,6 @@ layer(NodeServices.layer)("analyze --compare file trends", (it) => {
     }),
   );
 
-  // previous: a has 5 commits, 3 of them local (0.6); b has 2, none local (0)
-  // latest:   a has 5 commits, all local (1); b has none
   it.effect(
     "reports how each module's cohesion moved and leaves a quiet module without trend",
     () =>
@@ -159,7 +142,6 @@ layer(NodeServices.layer)("analyze --compare file trends", (it) => {
 });
 
 layer(NodeServices.layer)("analyze --compare module trends", (it) => {
-  // c: 1 commit before, 5 now. d: 5 commits before, 1 now. The floor is 5 counted commits in both windows.
   it.effect(
     "gives a module no trend unless both windows reach minModuleCommits",
     () =>

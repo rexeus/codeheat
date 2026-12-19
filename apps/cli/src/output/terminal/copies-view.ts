@@ -1,4 +1,3 @@
-// Owns the terminal view of copy families: files with largely the same content that change in lockstep.
 import type { InspectResult, Report } from "@codeheat/engine";
 
 import { escapeForTerminal } from "../escape.js";
@@ -11,7 +10,6 @@ type Family = Report["copyFamilies"][number];
 const TOP_FAMILIES = 5;
 const SHOWN_FILES = 3;
 
-/** `62%`, or `55-70%` when the family's pairs differ in how alike they are. */
 const similarityNote = ({ min, max }: Family["similarity"]): string =>
   percent(min) === percent(max)
     ? percent(max)
@@ -53,13 +51,6 @@ const familyRows = (
   ),
 ];
 
-/**
- * The lines of the "Copies" section: a table of the five families with
- * production code that had the most changes touching every copy, with a note
- * on what its counts mean, and a note counting the families of test code only,
- * which the table leaves out (they stay in `--json`). None when the report has
- * no family.
- */
 export const copyLines = (
   report: Report,
   style: Style,
@@ -78,11 +69,6 @@ export const copyLines = (
   ];
 };
 
-/**
- * The one-line note of an inspected file's copy family: how many copies it has
- * and which, and how often they changed together. Nothing for a file that is
- * no member.
- */
 export const copyFamilyLine = (
   path: string,
   family: InspectResult["matches"][number]["copyFamily"],
