@@ -1,82 +1,39 @@
 # AGENTS.md
 
-codeheat — a CLI that shows where complexity and change frequency meet in a git repository (hotspots) and which files keep changing together (change coupling). Humans get a treemap, agents get JSON. TypeScript with Effect 4. `CLAUDE.md` is a symlink to this file.
-
-No comments: code says what it does; refactor instead of explaining. Only tool directives stay. Docs are only the README and `docs/agents.md` for users.
-
-## Always / Ask first / Never
-
-**Always**
-
-- Load the `effect-ts` skill and read the pinned Effect reference (below) before writing Effect code. Verify every Effect symbol against the pinned source.
-- Run `pnpm check` before handing work back, and report what you ran.
-- Add a changeset (`pnpm changeset`) when a change is visible to `codeheat` users.
-
-**Ask first**
-
-- Upgrading Effect or any toolchain package.
-- Changing the JSON report contract (`schemaVersion`), a command, a flag, or an exit code.
-- Adding a runtime dependency.
-
-**Never**
-
-- Commit or push without being asked.
-- Edit `.repos/effect`, or weaken a lint rule to make an import pass.
-- Write anything but the JSON document to stdout in `--json` mode.
-
-## Learning Effect
-
-This repository is built on **Effect 4**, which is still pre-release. Its API differs substantially from Effect 3 and from what a language model is likely to recall. Writing Effect code from memory produces code that does not compile.
-
-Before writing any Effect code, read `.repos/effect/.agents/AGENTS.md` completely for API idioms, and follow its links when required. Its workflow instructions (its own `pnpm` scripts, changesets, test policy) do not apply here. `.repos/effect/LLMS.md` and `.repos/effect/MIGRATION.md` cover the same ground from other angles; `.repos/effect/ai-docs/src/` has runnable examples (`70_cli`, `60_child-process`). For anything else read `.repos/effect/packages/effect/src`.
-
-Known traps in the pinned release: the CLI modules live at `effect/cli` (`Command`, `Flag`, `Argument`), constructors are PascalCase (`Flag.String`, `Flag.Boolean`), and `ChildProcessSpawner.string`/`lines` do not fail on a non-zero exit code — use `spawn` and check `exitCode`.
-
-`.repos/effect` is a partial clone pinned to the tag and commit in `scripts/effect-reference.mjs`. `pnpm install` creates it and `pnpm prepare:effect-reference` repairs it; `pnpm verify:effect-reference` asserts it is intact and is the first step of `pnpm check`. It is not tracked by git.
+codeheat is a published CLI that finds hotspots and change coupling in a git repository. Humans get a terminal view and a treemap, agents get JSON. TypeScript with Effect 4. The README has the map; `CLAUDE.md` is a symlink to this file.
 
 ## Commands
 
-```bash
-pnpm install         # also prepares the Effect reference and patches tsgo/oxlint
-pnpm check           # the gate: reference + format:check + lint + typecheck + test
-pnpm format          # oxfmt
-pnpm lint            # barrel check + oxlint (strict + Effect preset) + knip
-pnpm typecheck       # tsc over scripts/, then every package via turbo
-pnpm test            # scripts/ tests, then every package's vitest suite via turbo
-pnpm --filter <pkg> exec vitest run src/<file>.test.ts   # one file
-pnpm --filter codeheat dev <args>                     # run the CLI from source (builds the viewer assets first)
-pnpm --silent --filter codeheat dev <args>            # same, without pnpm's script header
-```
+- `pnpm check` is the gate. It also builds and test-installs the npm package.
+- One test file: `pnpm --filter <package> exec vitest run src/<file>.test.ts`.
+- From source: `pnpm --silent --filter codeheat dev analyze ../.. --json`. It runs in `apps/cli`, so paths are relative to that folder.
+- The CLI embeds `packages/viewer/dist/assets.js`. After a viewer change, run `pnpm --filter @codeheat/viewer build` before you run a CLI test file directly, or it tests the old viewer.
 
-Both `dev` forms keep stdout to the CLI's own output, so `dev analyze --json` pipes into a JSON parser: the viewer build's output (turbo's banner and summary, build errors) goes to stderr (`apps/cli/scripts/build-viewer.ts`), and so does pnpm's script header in pnpm 12. `--silent` drops that header, which an older pnpm writes to stdout.
+## Fit the work to the change
 
-The CLI embeds the viewer from `packages/viewer/dist/assets.js`, which only `pnpm --filter @codeheat/viewer build` (or turbo's `build`) produces. Rebuild it after editing viewer code before running a single CLI test file directly.
+What could break, and who would notice, decides how much you check. For a removal, a text, a style, a rename, or a fix in one place: make it, run the checks of the files you touched, read your diff once, and let CI run the rest. Run `pnpm check` once on the finished change when behaviour changes across modules. Take your time where a mistake is expensive: the JSON report that scripts and agents parse, the metrics (a wrong number looks like a right one), reading untrusted repositories, and the release. Stop checking when no result would change what you do next.
 
-## Architecture rules
+## Architecture
 
-| Package                 | Owns                                                                  | Public API                                       |
-| ----------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
-| `@codeheat/engine`      | which files count, git history, metrics, scoring, the report contract | `analyze`, `inspectFrom`, report schemas, errors |
-| `@codeheat/viewer`      | the treemap and the self-contained HTML document                      | `renderReportHtml`                               |
-| `codeheat` (`apps/cli`) | arguments, terminal and JSON output, exit codes, opening the browser  | none — only the `bin`                            |
+- `packages/engine` turns git history into the report. It reaches the platform only through Effect services, so every rule can be tested without a terminal or a browser.
+- `packages/viewer` draws the finished report in one offline HTML file. It is plain browser code that imports engine types only, and it takes its figures from the report, so page and JSON cannot disagree.
+- `apps/cli` owns arguments, terminal and JSON output, and exit codes. It joins the other two through their entry points.
+- Inside a package, one folder per responsibility. Types and errors live with the module that owns them; there is no shared `types.ts` or `errors.ts`.
+- If a lint rule blocks an import, the import is wrong, not the rule.
+- Git output, paths, and file contents come from strangers' repositories: validate them at the boundary, escape them in the terminal, and use `textContent` in the viewer.
 
-- The engine imports no workspace package and no `node:` builtin; it reaches the platform through Effect services (`FileSystem`, `Path`, `ChildProcessSpawner`).
-- The viewer is plain browser code: no Effect, no `node:`, and engine **types** only (`import type`).
-- The CLI composes engine and viewer through their entry points only.
-- Inside a package, group code in one folder per responsibility (`git/`, `history/`, `report/`, …). Types and errors live with the module that owns them; there is no shared `errors.ts` or `types.ts`. A folder whose files serve different responsibilities is two folders.
-- A package's only barrel is its `src/index.ts`. Every export there has a production caller; knip rejects the rest. Inside a package, import the module that owns a symbol.
+## Effect 4
 
-`no-restricted-imports` in `.oxlintrc.json`, `scripts/check-module-reexports.ts`, and knip enforce these rules. If a rule blocks an import, the import is wrong, not the rule.
+The pinned release differs from Effect 3 and from what you recall. Look symbols up in `.repos/effect` (source in `packages/effect/src`, examples in `ai-docs/src`, changes from version 3 in `migration/`). `pnpm install` creates that clone; never edit it.
 
-## Code rules
+- The CLI modules live at `effect/cli`, and constructors are PascalCase: `Flag.String`, `Flag.Boolean`.
+- `string` and `lines` of `ChildProcessSpawner` succeed even when the command exits non-zero. Use `spawn` and check `exitCode`.
 
-- Source files stay within 250 lines and tests within 350; functions within 60 lines, complexity 12. Past a limit, review the responsibility instead of extracting mechanically.
-- Prefer named decisions, guard clauses, and small policy functions. Prefer `const` and immutable transformations.
-- Keep untrusted values (`git` output, file contents, paths) `unknown` or validated at the boundary; never widen to `any`. Render paths with terminal-safe escaping in the CLI and with `textContent` in the viewer.
-- Comment only what code cannot say: caller contracts and rationale, in the present tense. Document every public export's contract.
+## Limits
 
-## Working agreements
+- In `--json` mode, stdout carries the JSON document and nothing else. Everything else goes to stderr.
+- Ask first: the report contract (`schemaVersion`, and any field renamed, removed, or given another meaning), commands, flags, exit codes, a new runtime dependency, and upgrades of Effect or the toolchain.
+- Merging the Version Packages pull request publishes to npm. That is the owner's decision.
+- A change that users of `codeheat` can see needs a changeset, including one to the README, which is the npm page.
 
-- Chat is German; everything in the repo (docs, code, comments, commits) is English.
-- Commits follow Conventional Commits; branches are named `<type>/<topic>`.
-- Follow-ups belong in GitHub issues, not source TODOs.
+Code says what it does: no comments, and no documentation beyond README and AGENTS.md. Decisions belong in the pull request. Chat is German; everything in the repository is English.
