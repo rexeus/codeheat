@@ -157,7 +157,6 @@
     "**/coverage/**",
     "**/dist/**",
     ".repos/**",
-    ".agents/**",
     ".claude/**"
   ],
   "overrides": [
