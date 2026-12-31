@@ -6,11 +6,5 @@
   "overrides": [
     { "files": ["**/*.md"], "options": { "proseWrap": "preserve" } }
   ],
-  "ignorePatterns": [
-    ".agents/**",
-    ".claude/**",
-    ".repos/**",
-    "**/dist/**",
-    ".changeset/*.md"
-  ]
+  "ignorePatterns": [".claude/**", ".repos/**", "**/dist/**", ".changeset/*.md"]
 }

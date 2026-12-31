@@ -16,7 +16,6 @@
     "**/coverage/**",
     "**/dist/**",
     ".repos/**",
-    ".agents/**",
     ".claude/**"
   ],
   "rules": {
